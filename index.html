@@ -335,7 +335,7 @@ function seed(){
 }
 function load(){
   try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
-  if(!db||!db.products){db=seed();save()}
+  if(!db||!db.products||!db.products.length){db=seed();save()}
   else if(db.meta?.seedVer!==SEED_VER){const sd=seed(),oldP=db.products||[];db.products=sd.products.map(p=>{const o=oldP.find(x=>x.id===p.id);return o?{...p,stock:o.stock,draftText:o.draftText,aiText:o.aiText,textStatus:o.textStatus||'none'}:p});db.faq=sd.faq;db.meta={...(db.meta||{}),seedVer:SEED_VER};db.settings=db.settings||{};db.settings.n8nPushed=0;save()}
 }
 function save(){if(!PERSIST())return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('حافظه‌ی مرورگر پر است؛ تصاویر کم‌حجم‌تری انتخاب کنید.','bad')}}
@@ -1331,7 +1331,7 @@ function syncN8n(force){
         db.settings.n8nPushed=SEED_VER;save();
       }
       const sig=JSON.stringify([r.products,r.orders,r.inbox,r.errors,r.tickets,r.summaries]);
-      db.products=r.products;db.orders=r.orders;db.inbox=r.inbox;db.errors=r.errors;db.tickets=r.tickets;db.summaries=r.summaries;db.notifications=r.notifications;if(r.faq.length)db.faq=r.faq;
+      if(r.products.length)db.products=r.products;db.orders=r.orders;db.inbox=r.inbox;db.errors=r.errors;db.tickets=r.tickets;db.summaries=r.summaries;db.notifications=r.notifications;if(r.faq.length)db.faq=r.faq;
       lastSync=Date.now();reconcileInbox();save();
       if(sig!==lastSig){
         const first=lastSig==='';lastSig=sig;
