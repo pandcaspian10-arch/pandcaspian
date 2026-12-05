@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>زرنگار | زیورآلات ایرانی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Vazirmatn';font-weight:400;src:url('fonts/Vazirmatn-Regular.ttf') format('truetype')}
+@font-face{font-family:'Vazirmatn';font-weight:500;src:url('fonts/Vazirmatn-Medium.ttf') format('truetype')}
+@font-face{font-family:'Vazirmatn';font-weight:700;src:url('fonts/Vazirmatn-Bold.ttf') format('truetype')}
+:root{--turq:#13296B;--turq-d:#0C1D4D;--lapis:#0E1F4F;--ivory:#F5EFE4;--gold:#D4A63C;--ink:#2B2B2B;--mute:#6b6b6b;--line:#e4d8c4;--card:#fff;--ok:#2e8b57;--warn:#c98a1b;--bad:#b83b3b;--info:#2b6cb0;--r:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--ivory);color:var(--ink);line-height:1.8;font-size:15px}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+.latin{font-family:'Cormorant Garamond',serif;letter-spacing:.08em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 18px}
+header.top{position:sticky;top:0;z-index:30;background:rgba(251,246,236,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;color:var(--lapis)}
+.logo small{font-size:12px;color:var(--gold);display:block;line-height:1;margin-top:-4px}
+nav.main{display:flex;gap:18px;margin-inline-start:18px}
+nav.main a{padding:4px 2px;border-bottom:2px solid transparent;color:var(--lapis)}
+nav.main a.on,nav.main a:hover{border-color:var(--gold)}
+.sp{flex:1}
+.ibtn{position:relative;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;background:#fff}
+.ibtn .n{position:absolute;top:-6px;inset-inline-start:-6px;background:var(--turq);color:#fff;border-radius:999px;font-size:11px;min-width:20px;height:20px;line-height:20px;text-align:center}
+.burger{display:none}
+.btn{display:inline-block;background:var(--turq);color:#fff;border:0;border-radius:999px;padding:10px 22px;cursor:pointer;font-weight:500;transition:.2s}
+.btn:hover{background:var(--turq-d)}
+.btn.alt{background:#fff;color:var(--lapis);border:1px solid var(--lapis)}
+.btn.gold{background:var(--gold)}
+.btn.bad{background:var(--bad)}
+.btn.sm{padding:5px 14px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.hero{background:linear-gradient(135deg,#0E1F4F,#1D3A8A);color:#fff;border-radius:0 0 36px 36px;padding:64px 0;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset-inline-end:-90px;top:-90px;width:380px;height:380px;opacity:.12;background:conic-gradient(from 0deg,var(--gold),transparent 25%,var(--gold) 50%,transparent 75%,var(--gold));border-radius:50%}
+.hero h1{font-size:40px;margin:0 0 10px;line-height:1.5}
+.hero p{max-width:560px;opacity:.9;margin:0 0 24px}
+.hero .tag{color:var(--gold);letter-spacing:.2em;font-size:13px}
+h2.sec{font-size:26px;color:var(--lapis);margin:46px 0 18px;display:flex;align-items:center;gap:12px}
+h2.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:block;transition:.25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(27,42,74,.12)}
+.card .img{aspect-ratio:1/1;background:#f3ebd9;overflow:hidden}
+.card .img img{width:100%;height:100%;object-fit:cover}
+.card .info{padding:14px 16px}
+.card h3{margin:2px 0 8px;font-size:17px;color:var(--lapis)}
+.cat{font-size:12px;color:var(--gold);font-weight:500}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:12px;padding:1px 10px;border-radius:999px;background:#eee;color:#555}
+.badge.ok{background:#e1f3e8;color:var(--ok)}.badge.warn{background:#fbf0d9;color:var(--warn)}.badge.bad{background:#f8e1e1;color:var(--bad)}.badge.info{background:#e1ecf8;color:var(--info)}.badge.ai{background:#efe6fb;color:#6a3fb5}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:30px}
+.feat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.feat b{color:var(--lapis);display:block;margin-bottom:4px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:24px 0}
+.toolbar input[type=search]{flex:1;min-width:200px}
+input,select,textarea{border:1px solid #d9cfb8;background:#fff;border-radius:10px;padding:9px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--turq);border-color:transparent}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 16px;cursor:pointer}
+.chip.on{background:var(--lapis);color:#fff;border-color:var(--lapis)}
+.pd{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:30px}
+.gal .main{aspect-ratio:1/1;background:#f3ebd9;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.gal .main img,.gal .main video{width:100%;height:100%;object-fit:cover}
+.thumbs{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.thumbs button{width:72px;height:72px;border:2px solid transparent;border-radius:10px;overflow:hidden;padding:0;cursor:pointer;background:#f3ebd9}
+.thumbs button.on{border-color:var(--gold)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.muted{color:#6b7280;font-size:13px;line-height:1.9}
+.price{font-size:26px;color:var(--lapis);font-weight:700}
+table.spec{width:100%;border-collapse:collapse;margin:14px 0}
+table.spec td{border-bottom:1px solid var(--line);padding:8px 4px}
+table.spec td:first-child{color:var(--mute);width:35%}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
+.qty button{border:0;background:none;width:34px;height:34px;font-size:18px;cursor:pointer}
+.qty span{min-width:30px;text-align:center}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.form{display:grid;gap:14px}
+.form label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.form .err{color:var(--bad);font-size:12px;min-height:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pwrow{display:flex;gap:8px;align-items:center}.pwrow input{flex:1}
+.form input.bad,.form textarea.bad{border-color:var(--bad)}.form input.good{border-color:var(--ok,#2e7d5b)}
+.steps{display:flex;gap:8px;margin:0 0 14px;font-size:13px;color:var(--mute)}.steps b{color:var(--lapis)}
+.lines .ln{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lines .ln img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+.ln .grow{flex:1}
+.empty{text-align:center;padding:50px 20px;color:var(--mute)}
+.empty .ico{font-size:44px;opacity:.6}
+.skel{background:linear-gradient(90deg,#eee 25%,#f7f2e4 37%,#eee 63%);background-size:400% 100%;animation:sk 1.2s infinite;border-radius:var(--r);aspect-ratio:3/4}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
+.toast{position:fixed;bottom:22px;inset-inline-start:22px;background:var(--lapis);color:#fff;padding:11px 20px;border-radius:12px;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transform:translateY(12px);transition:.3s;pointer-events:none;max-width:80vw}
+.toast.on{opacity:1;transform:none}
+.toast.bad{background:var(--bad)}
+.modal-bg{position:fixed;inset:0;background:rgba(20,25,40,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.modal h3{margin-top:0;color:var(--lapis)}
+footer.f{margin-top:70px;background:var(--lapis);color:#cfd6e6;padding:34px 0;font-size:13px}
+footer.f b{color:#fff}
+.timeline{list-style:none;padding:0;margin:14px 0;border-inline-start:2px solid var(--line)}
+.timeline li{padding:0 16px 14px 0;position:relative}
+.timeline li::before{content:"";position:absolute;inset-inline-start:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--turq)}
+.admin{display:grid;grid-template-columns:210px 1fr;gap:22px;margin-top:24px}
+.side{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;height:max-content;position:sticky;top:80px}
+.side a{display:flex;justify-content:space-between;padding:9px 12px;border-radius:10px;color:var(--lapis)}
+.side a.on,.side a:hover{background:#e9edf8}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stat b{font-size:24px;color:var(--lapis);display:block}
+.stat span{color:var(--mute);font-size:13px}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--r);overflow:hidden;font-size:14px}
+.tbl th,.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:start}
+.tbl th{background:#f6efdd;color:var(--lapis);font-weight:500}
+.tblwrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--mute);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars i{display:block;background:var(--turq);border-radius:6px 6px 0 0;min-height:2px}
+.chatlog{background:#e9efe9;border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto}
+.msg{background:#fff;border-radius:12px;padding:10px 14px;max-width:90%;white-space:pre-wrap;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.msg.error{border:1px solid var(--bad)}.msg.warn{border:1px solid var(--warn)}.msg.done{opacity:.65}
+.msg .t{font-size:11px;color:var(--mute)}
+.msg .btns{display:flex;gap:8px;margin-top:8px}
+#chatfab{position:fixed;bottom:22px;inset-inline-end:22px;z-index:60}
+#chatfab>button{width:58px;height:58px;border-radius:50%;border:0;background:var(--turq);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+#chatbox{position:fixed;bottom:92px;inset-inline-end:22px;width:360px;max-width:calc(100vw - 30px);height:520px;max-height:calc(100vh - 120px);background:#fff;border:1px solid var(--line);border-radius:18px;z-index:60;display:none;flex-direction:column;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+#chatbox.on{display:flex}
+#chatbox .hd{background:var(--lapis);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+#chatbox .tabs{display:flex;border-bottom:1px solid var(--line)}
+#chatbox .tabs button{flex:1;border:0;background:none;padding:9px;cursor:pointer;border-bottom:2px solid transparent}
+#chatbox .tabs button.on{border-color:var(--gold);color:var(--turq-d);font-weight:700}
+#chatbox .log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#faf7ef}
+#chatbox .b{padding:8px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap;font-size:14px}
+#chatbox .b.u{background:var(--turq);color:#fff;align-self:flex-start}
+#chatbox .b.a{background:#fff;border:1px solid var(--line);align-self:flex-end}
+#chatbox .b.e{background:#f8e1e1;color:var(--bad);align-self:flex-end}
+#chatbox form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.mini{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;margin-top:6px}
+.mini img{width:46px;height:46px;border-radius:8px;object-fit:cover}
+.note{background:#fff7df;border:1px solid #ecd58f;border-radius:12px;padding:10px 14px;font-size:13px;margin:14px 0}
+.vwrap video{width:100%;border-radius:var(--r);background:#000;max-height:520px}
+details.run{border-bottom:1px solid var(--line);padding:8px 0}
+details.run summary{cursor:pointer}
+.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;white-space:pre-wrap;font-size:12px;background:#f6f1e3;border-radius:10px;padding:10px}
+@media(max-width:820px){.pd{grid-template-columns:1fr}.admin{grid-template-columns:1fr}.side{position:static;display:flex;flex-wrap:wrap}.two{grid-template-columns:1fr}.hero h1{font-size:28px}
+nav.main{display:none;position:absolute;top:66px;inset-inline:0;background:var(--ivory);flex-direction:column;padding:14px 18px;border-bottom:1px solid var(--line);margin:0}nav.main.on{display:flex}.burger{display:inline-block}}
+
+/* صفحه‌ی اول */
+.hero2{background:radial-gradient(circle at 15% 20%,#27479f 0,#0E1F4F 55%,#0a1740 100%);color:#fff;border-radius:0 0 40px 40px;padding:54px 0 70px;position:relative;overflow:hidden}
+.hero2::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 85% 30%,rgba(212,166,60,.07) 0 6deg,transparent 6deg 18deg);pointer-events:none}
+.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;position:relative}
+.htxt .tag{display:inline-block;color:var(--gold);font-size:12px;letter-spacing:.18em;border:1px solid rgba(212,166,60,.5);border-radius:999px;padding:3px 14px;margin-bottom:14px;direction:ltr}
+.htxt h1{font-size:46px;line-height:1.45;margin:0 0 14px}
+.htxt h1 span{color:var(--gold)}
+.htxt p{font-size:17px;max-width:560px;opacity:.92;margin:0 0 22px}
+.hbtns{display:flex;gap:12px;flex-wrap:wrap}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff}.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:#f3e3b5}
+.chips span{background:rgba(255,255,255,.08);border-radius:999px;padding:4px 12px}
+.collage{position:relative;height:460px}
+.collage figure{position:absolute;margin:0;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.4);border:4px solid #F5EFE4;background:#f3ebd9}
+.collage figure img{width:100%;height:100%;object-fit:cover;display:block}
+.collage .c1{width:62%;aspect-ratio:1;top:0;inset-inline-start:2%;transform:rotate(-3deg);animation:flt 7s ease-in-out infinite}
+.collage .c2{width:46%;aspect-ratio:1;bottom:0;inset-inline-end:2%;transform:rotate(4deg);animation:flt 8s ease-in-out -2s infinite}
+.collage .c3{width:34%;aspect-ratio:1;top:6%;inset-inline-end:0;border-radius:50%;animation:flt 6s ease-in-out -4s infinite}
+.collage .ring{position:absolute;width:300px;height:300px;border:2px dashed rgba(212,166,60,.55);border-radius:50%;top:18%;inset-inline-start:30%;animation:spin 40s linear infinite}
+.gb{position:absolute;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 14px;font-size:13px;color:#fff}
+.gb1{bottom:22%;inset-inline-start:0}.gb2{top:0;inset-inline-start:48%}
+@keyframes flt{0%,100%{translate:0 0}50%{translate:0 -10px}}@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.collage *{animation:none!important}}
+.strip{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--gold);color:#2a1d00;margin:-26px auto 0;max-width:980px;border-radius:999px;padding:10px 24px;position:relative;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.strip span:nth-child(even){font-size:8px;opacity:.6}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;cursor:pointer;text-align:center;transition:.25s;font-family:inherit}
+.tile:hover{transform:translateY(-5px);box-shadow:0 12px 26px rgba(27,42,74,.14);border-color:var(--gold)}
+.tile .timg{aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid var(--gold);margin:0 auto 8px;max-width:120px}
+.tile .timg img{width:100%;height:100%;object-fit:cover}
+.tile b{display:block;color:var(--lapis)}.tile small{color:var(--mute)}
+.spot{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:28px;padding:22px;margin:46px 0}
+.spot.rev .simg{order:2}
+.spot .simg{border-radius:22px;overflow:hidden;aspect-ratio:1}
+.spot .simg img{width:100%;height:100%;object-fit:cover;transition:.6s}.spot .simg:hover img{transform:scale(1.05)}
+.spot .tag{color:#b88a1e;letter-spacing:.18em;font-size:12px;direction:ltr;text-align:right}
+.spot h2{color:var(--lapis);margin:4px 0 10px;font-size:30px}
+.spot p{color:#444;margin:0 0 14px}
+.sprice{font-size:26px;font-weight:700;color:var(--lapis);margin:6px 0}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;counter-reset:s}
+.steps4>div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;position:relative}
+.steps4 i{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--lapis);color:var(--gold);font-style:normal;font-weight:700;margin-bottom:8px}
+.steps4 b{display:block;color:var(--lapis)}.steps4 span{color:var(--mute);font-size:14px}
+.pbox{background:linear-gradient(135deg,#0E1F4F,#1D3A8A);color:#fff;border-radius:28px;padding:30px;margin:46px 0}
+.pbox .tag{color:var(--gold);letter-spacing:.18em;font-size:12px;direction:ltr;text-align:right}
+.pbox h2{margin:4px 0 8px}.pbox p{opacity:.9;margin:0 0 18px}
+.pcalc{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.pcalc>div{background:rgba(255,255,255,.1);border-radius:16px;padding:10px 16px;text-align:center;flex:1;min-width:120px}
+.pcalc small{display:block;opacity:.75;font-size:12px}.pcalc b{font-size:15px}
+.pcalc em{align-self:center;font-style:normal;color:var(--gold);font-size:22px}
+.pcalc .tot{background:var(--gold);color:#2a1d00}.pcalc .tot small{opacity:.8}
+.quote{text-align:center;background:#fff;border:1px solid var(--line);border-radius:28px;padding:36px 20px;margin:46px 0}
+.quote img{height:70px;display:block;margin:0 auto 10px}
+.quote p{font-size:24px;color:var(--lapis);line-height:2;margin:0 0 16px}
+@media(max-width:820px){.htxt .tag{font-size:10px;letter-spacing:.06em}.ibtn{white-space:nowrap;font-size:13px}.hgrid{grid-template-columns:1fr}.htxt h1{font-size:34px}.collage{height:360px}.spot{grid-template-columns:1fr}.spot.rev .simg{order:0}.pcalc em{display:none}.strip{border-radius:20px;margin-inline:12px}}
+
+/* چت کارشناسان */
+#chatfab>button{position:relative;padding:0;width:62px;height:62px;overflow:visible;background:#fff;border:3px solid var(--gold)}
+#chatfab>button.x{background:var(--turq);color:#fff;font-size:22px;border-color:#fff}
+#chatfab .avs{border-radius:50%;display:block}
+#chatfab .dot,#chatbox .dot{position:absolute;bottom:2px;inset-inline-start:2px;width:14px;height:14px;border-radius:50%;background:#2ecc71;border:2px solid #fff}
+#chatfab>button:not(.x)::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(212,166,60,.6);animation:pls 2.4s ease-out infinite}
+@keyframes pls{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+#chatgreet{position:fixed;bottom:96px;inset-inline-end:22px;z-index:61;max-width:calc(100vw - 30px)}
+.gcard{width:290px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.25);position:relative;animation:gin .5s cubic-bezier(.2,.9,.3,1.2)}
+.gcard::after{content:"";position:absolute;bottom:-8px;inset-inline-end:26px;width:16px;height:16px;background:#fff;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.gcard .gx{position:absolute;top:8px;inset-inline-start:10px;border:0;background:none;cursor:pointer;color:var(--mute);font-size:16px}
+.gtop{display:flex;gap:10px;align-items:center}.gtop b{display:block;color:var(--lapis)}.gtop small{color:var(--mute)}
+.gcard p{margin:10px 0 12px;color:#333}.gb2{display:flex;gap:8px}
+@keyframes gin{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+#chatbox .hd{justify-content:flex-start;gap:12px;background:linear-gradient(135deg,#0E1F4F,#1D3A8A)}
+#chatbox .hav{position:relative;display:block;line-height:0}#chatbox .hav .avs{border-radius:50%;border:2px solid var(--gold)}
+#chatbox .who{flex:1}#chatbox .who b{display:block;font-size:16px}#chatbox .who small{opacity:.85;font-size:12px}
+#chatbox .cx{border:0;background:rgba(255,255,255,.15);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px}.cx:hover{background:rgba(255,255,255,.3)}
+#chatbox .m{display:flex;gap:6px;align-items:flex-end;max-width:94%}
+#chatbox .m.u{align-self:flex-start}#chatbox .m.a,#chatbox .m.e{align-self:flex-end}
+#chatbox .mav{line-height:0;flex:none}#chatbox .mav .avs{border-radius:50%}
+#chatbox .b.u,#chatbox .b.a,#chatbox .b.e{align-self:auto;max-width:100%}
+#chatbox .typ{color:var(--mute);font-style:italic}
+@media(max-width:480px){#chatbox{inset-inline-end:8px;bottom:84px;width:calc(100vw - 16px);height:calc(100vh - 100px)}}
+.sig{width:100%;text-align:center;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);color:#f3e3b5;font-size:14px;letter-spacing:.02em}.sig b{color:var(--gold)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar" id="bar"></div></header>
+<main id="app" class="wrap"></main>
+<footer class="f"><div class="wrap" id="foot"></div></footer>
+<div id="chatgreet"></div>
+<div id="chatfab"></div>
+<div id="chatbox"></div>
+<div id="toast" class="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   زرنگار | فروشگاه آنلاین زیورآلات ایرانی
+   تک‌فایل HTML: فروشگاه + پنل مدیر + ورک‌فلوهای اتوماسیون داخلی
+   داده‌ها در localStorage مرورگر ذخیره می‌شوند.
+   ===================================================================== */
+
+/* ---------- ابزارهای عمومی ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FA='۰۱۲۳۴۵۶۷۸۹';
+const toEn=s=>String(s??'').replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const fmt=n=>Number(n).toLocaleString('fa-IR');
+const money=n=>fmt(n)+' تومان';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const nowStr=t=>new Date(t||Date.now()).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'});
+const normFa=s=>toEn(s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ً-ٟـ]/g,'').replace(/‌/g,' ').toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
+const CATS_P=['گردنبند','گوشواره','دستبند','انگشتر','ست','پابند','سنجاق سینه'];
+const ST={pending:['در انتظار تأیید مدیر','warn'],approved:['تأیید شده','ok'],rejected:['رد شده','bad'],shipped:['ارسال شده','info'],delivered:['تحویل داده شده','ok']};
+const stBadge=s=>`<span class="badge ${ST[s]?.[1]||''}">${ST[s]?.[0]||s}</span>`;
+let TESTING=false;
+
+/* ---------- تصویر جایگزین (تا زمان قرار گرفتن عکس واقعی) ---------- */
+function PH(cat,i=0){
+  const bg=['#FBF6EC','#E6F3F1','#F3EBD9'][i%3];
+  const art={
+    'گردنبند':'<path d="M42 38 Q100 200 158 38" fill="none" stroke="#D4A63C" stroke-width="3"/><path d="M100 150 l-14 -14 l14 -22 l14 22z" fill="#13296B" stroke="#D4A63C" stroke-width="4" stroke-linejoin="round"/>',
+    'گوشواره':'<g stroke="#D4A63C" stroke-width="3" fill="none"><path d="M70 40 v22"/><path d="M130 40 v22"/></g><circle cx="70" cy="86" r="22" fill="#13296B" stroke="#D4A63C" stroke-width="4"/><circle cx="130" cy="86" r="22" fill="#13296B" stroke="#D4A63C" stroke-width="4"/><circle cx="70" cy="86" r="8" fill="#FBF6EC"/><circle cx="130" cy="86" r="8" fill="#FBF6EC"/>',
+    'انگشتر':'<ellipse cx="100" cy="112" rx="40" ry="46" fill="none" stroke="#D4A63C" stroke-width="8"/><ellipse cx="100" cy="64" rx="20" ry="26" fill="#13296B" stroke="#D4A63C" stroke-width="4"/>','ست':'<path d="M40 50 Q100 190 160 50" fill="none" stroke="#D4A63C" stroke-width="3"/><circle cx="100" cy="140" r="14" fill="#13296B" stroke="#D4A63C" stroke-width="3"/><circle cx="52" cy="150" r="9" fill="#13296B"/><circle cx="148" cy="150" r="9" fill="#13296B"/>','دستبند':'<ellipse cx="100" cy="100" rx="62" ry="42" fill="none" stroke="#D4A63C" stroke-width="8"/><circle cx="100" cy="58" r="11" fill="#13296B" stroke="#D4A63C" stroke-width="3"/><circle cx="62" cy="76" r="7" fill="#1B2A4A"/><circle cx="138" cy="76" r="7" fill="#1B2A4A"/>'
+  }[cat]||'';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/>${art}<text x="100" y="188" font-size="9" text-anchor="middle" fill="#9a9178" font-family="Tahoma">Zarnegar</text></svg>`;
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+const imgTag=(p,i=0,cls='')=>{const src=p.images?.[i]||'';return `<img class="${cls}" loading="lazy" alt="${esc(p.name)}" src="${esc(src||PH(p.category,i))}" onerror="this.onerror=null;this.src=PH('${p.category}',${i})">`};
+
+/* ---------- پایگاه داده (localStorage) ---------- */
+const KEY='zarnegar_db_v1', CARTKEY='zn_cart', SESSKEY='zn_session';
+let db;
+const SEED_VER=7;
+const GOLD_DEFAULT=26000000;
+const goldPrice=()=>Number(db&&db.settings&&db.settings.goldPrice)||GOLD_DEFAULT;
+const calcPrice=(w,mg,g)=>Math.round(Number(w)*(g||goldPrice())*(1+Number(mg)/100)/10000)*10000;
+function hashPw(p){let h=5381;const s='zn|'+p;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function seed(){
+  const day=864e5;
+  return {
+   meta:{sample:true,version:1},
+   settings:{goldPrice:GOLD_DEFAULT,provider:'sim',apiKey:'',model:'',summaryTime:'21:00',simFail:'none',lastSummary:''},
+   users:[{id:'u_admin',name:'مدیر فروشگاه',username:'admin',phone:'',pw:hashPw('admin123'),role:'manager'}],
+   products:[
+    {id:'p1',weight:3.2,margin:20,name:'گوشواره آویز اشک',category:'گوشواره',price:1450000,stock:8,material:'فلز با رنگ طلایی',stone:'نگین آبی سرمه‌ای اشکی و نگین‌های سفید',desc:'گوشواره‌ی آویز با نگین اشکی آبی سرمه‌ای که از یک قاب باریک طلایی با ردیف نگین‌های سفید آویزان است. سبک و ظریف؛ مناسب مهمانی‌ها و پوشش رسمی.',images:['images/p1-1.jpg'],video:'',created:Date.now()-5*day,textStatus:'none'},
+    {id:'p2',weight:6.5,margin:20,name:'دستبند بنگل آذین',category:'دستبند',price:2350000,stock:4,material:'فلز با رنگ طلایی',stone:'سه نگین آبی سرمه‌ای بیضی و نگین‌های سفید',desc:'دستبند بنگل با قفل لولایی و سه نگین آبی سرمه‌ای که با نگین‌های سفید کوچک از هم جدا شده‌اند. طراحی بازِ دو‌خطی دارد و روی مچ سبک می‌نشیند. اندازه را بر اساس دور مچ انتخاب کنید.',sizes:['کوچک (دور مچ ۱۴ تا ۱۵ سانتی‌متر)','متوسط (دور مچ ۱۶ تا ۱۷ سانتی‌متر)','بزرگ (دور مچ ۱۸ تا ۱۹ سانتی‌متر)'],sizeLabel:'اندازه‌ی مچ',images:['images/p2-1.jpg'],video:'',created:Date.now()-4*day,textStatus:'none'},
+    {id:'p3',weight:2.8,margin:20,name:'انگشتر مهرآذین',category:'انگشتر',price:1780000,stock:6,material:'فلز با رنگ طلایی',stone:'نگین آبی سرمه‌ای بیضی با هاله‌ی نگین سفید',desc:'انگشتر با نگین مرکزی بیضی آبی سرمه‌ای که با هاله‌ای از نگین‌های سفید احاطه شده است. حلقه‌ی ساده‌ی طلایی، نگین را برجسته می‌کند؛ هم برای هر روز و هم برای مجالس مناسب است.',sizes:['۱۲','۱۳','۱۴','۱۵','۱۶','۱۷'],sizeLabel:'سایز انگشتر',images:['images/p3-1.jpg'],video:'',created:Date.now()-3*day,textStatus:'none'},
+    {id:'p4',weight:2.6,margin:20,name:'گردنبند نیلی',category:'گردنبند',price:1250000,stock:10,material:'فلز با رنگ طلایی',stone:'نگین آبی سرمه‌ای بیضی و یک نگین سفید',desc:'گردنبند با زنجیر ظریف طلایی و آویز نگین بیضی آبی سرمه‌ای که یک نگین سفید کوچک بالای آن نشسته است. ساده و درخشان؛ برای استفاده‌ی روزانه و هدیه.',sizes:['۴۰ سانتی‌متر','۴۵ سانتی‌متر','۵۰ سانتی‌متر'],sizeLabel:'طول زنجیر',images:['images/p4-1.jpg'],video:'',created:Date.now()-2*day,textStatus:'none'},
+    {id:'p5',weight:9.0,margin:20,name:'ست گردنبند و گوشواره شهرزاد',category:'ست',price:4900000,stock:2,material:'فلز با رنگ طلایی',stone:'ردیف نگین‌های آبی سرمه‌ای بیضی و نگین‌های سفید',desc:'ست مجلسی شامل گردنبند و یک جفت گوشواره‌ی هم‌طرح. در گردنبند ردیفی از نگین‌های آبی سرمه‌ای بیضی با خوشه‌های سفید قرار گرفته و نگین مرکزی بزرگ‌تر است. برای عروسی و مراسم رسمی انتخاب خوبی است.',sizes:['۴۰ سانتی‌متر','۴۵ سانتی‌متر'],sizeLabel:'طول گردنبند',images:['images/p5-1.jpg'],video:'',created:Date.now()-1*day,textStatus:'none'},
+    {id:'p6',weight:2.4,margin:20,name:'انگشتر نیلا',category:'انگشتر',price:2150000,stock:5,material:'فلز با رنگ طلایی',stone:'نگین مارکیز آبی سرمه‌ای با دو نگین سفید گلابی',desc:'انگشتر با نگین مارکیز آبی سرمه‌ای که دو نگین سفید گلابی در دو طرفش نشسته‌اند. حلقه‌ی ظریف طلایی به‌صورت دو شاخه‌ی ضربدری به نگین می‌رسد؛ سبک و خاص برای هر روز و مجالس.',sizes:['۱۲', '۱۳', '۱۴', '۱۵', '۱۶', '۱۷'],sizeLabel:'سایز انگشتر',images:['images/p6-1.jpg'],video:'',created:Date.now()-6*day,textStatus:'none'},
+    {id:'p7',weight:3.1,margin:20,name:'گردنبند ماهور',category:'گردنبند',price:1650000,stock:7,material:'فلز با رنگ طلایی',stone:'پنج نگین مارکیز آبی سرمه‌ای و یک نگین سفید',desc:'گردنبند با زنجیر ظریف طلایی و آویز بادبزنی که پنج نگین مارکیز آبی سرمه‌ای را مثل پرهای باز یک پر طاووس کنار هم می‌چیند. یک نگین سفید کوچک بالای آویز می‌درخشد.',sizes:['۴۰ سانتی\u200cمتر', '۴۵ سانتی\u200cمتر', '۵۰ سانتی\u200cمتر'],sizeLabel:'طول زنجیر',images:['images/p7-1.jpg'],video:'',created:Date.now()-5*day,textStatus:'none'},
+    {id:'p8',weight:3.6,margin:20,name:'گوشواره هاله',category:'گوشواره',price:1950000,stock:6,material:'فلز با رنگ طلایی',stone:'سه نگین مارکیز آبی سرمه‌ای و دو نگین سفید در هر گوشواره',desc:'حلقه‌های طلایی با قفل ساده که در هر کدام سه نگین مارکیز آبی سرمه‌ای با دو نگین سفید کوچک ردیف شده‌اند. نیم‌دور پایین حلقه درخشان است و استفاده‌ی روزانه و مجلسی را پوشش می‌دهد.',images:['images/p8-1.jpg'],video:'',created:Date.now()-4*day,textStatus:'none'},
+    {id:'p9',weight:4.8,margin:20,name:'دستبند دریا',category:'دستبند',price:2650000,stock:4,material:'فلز با رنگ طلایی',stone:'دو نگین گلابی آبی سرمه‌ای و نگین‌های سفید ریز',desc:'دستبند کاف باز با خط منحنی طلایی و دو نگین گلابی آبی سرمه‌ای که روبه‌روی هم قرار دارند. ردیف نگین‌های سفید ریز، مسیر هر طرف را تا نگین آبی همراهی می‌کند. باز بودن کاف اندازه را کمی قابل تنظیم می‌کند.',images:['images/p9-1.jpg'],video:'',created:Date.now()-3*day,textStatus:'none'},
+    {id:'p10',weight:4.2,margin:20,name:'سنجاق سینه سرو',category:'سنجاق سینه',price:1850000,stock:3,material:'فلز با رنگ طلایی',stone:'نگین مارکیز بزرگ آبی سرمه‌ای و ردیف نگین‌های سفید',desc:'سنجاق سینه با طراحی انتزاعی بر پایه‌ی فرم سرو ایرانی. نگین مارکیز بزرگ آبی سرمه‌ای در قاب موج‌دار طلایی نشسته و ردیفی از نگین‌های سفید با اندازه‌ی کم‌کم بزرگ‌تر کنارش بالا می‌رود.',images:['images/p10-1.jpg'],video:'',created:Date.now()-2*day,textStatus:'none'},
+    {id:'p11',weight:2.9,margin:20,name:'پابند شبنم',category:'پابند',price:1350000,stock:9,material:'فلز با رنگ طلایی',stone:'پنج آویز گلابی آبی سرمه‌ای و نگین‌های سفید ریز',desc:'پابند با زنجیر ظریف طلایی، پنج آویز گلابی آبی سرمه‌ای و بین آن‌ها نگین‌های سفید کوچک مثل قطره‌های شبنم. قفل خرچنگی و زنجیر اضافه‌ی انتهایی، اندازه را قابل تنظیم می‌کند.',sizes:['۲۲ سانتی\u200cمتر', '۲۴ سانتی\u200cمتر', '۲۶ سانتی\u200cمتر'],sizeLabel:'اندازه‌ی مچ پا',images:['images/p11-1.jpg'],video:'',created:Date.now()-1*day,textStatus:'none'},
+   ].map(p=>({...p,price:calcPrice(p.weight,p.margin,GOLD_DEFAULT)})),
+   orders:[],notifications:[],inbox:[],runs:[],errors:[],tickets:[],
+   faq:[
+    {id:'f1',q:'محصولات زرنگار از چه جنسی هستند؟',a:'جنس فلز و نوع نگین هر محصول در صفحه‌ی همان محصول نوشته شده است.',kw:'جنس فلز نگین ساخته'},
+    {id:'f2',q:'نگین‌ها طبیعی هستند یا مصنوعی؟',a:'نوع نگین هر محصول در بخش مشخصات صفحه‌ی آن درج شده است. اگر مطمئن نیستید، پیام شما برای مدیر ارجاع می‌شود.',kw:'نگین طبیعی مصنوعی اصل'},
+    {id:'f3',q:'آیا زیورآلات با گذر زمان تیره می‌شوند؟',a:'رطوبت و عطر ممکن است براقی زیورآلات را کم کند. با پارچه‌ی نرم و خشک آن را پاک کنید.',kw:'تیره سیاه رنگ عوض کدر براق'},
+    {id:'f4',q:'زیورآلات را چطور نگهداری و تمیز کنم؟',a:'پس از استفاده با پارچه‌ی نرم پاک کنید، دور از رطوبت و عطر نگه دارید و آن را در کیسه یا جعبه‌ی جدا ذخیره کنید.',kw:'نگهداری تمیز شستشو شستن'},
+    {id:'f5',q:'هزینه‌ی ارسال چقدر است؟',a:'در حال حاضر ارسال سفارش‌ها به سراسر ایران رایگان است.',kw:'هزینه ارسال پست رایگان کرایه'},
+    {id:'f6',q:'سفارش چند روزه می‌رسد؟',a:'پس از تأیید سفارش توسط مدیر، ارسال معمولاً ظرف ۲ تا ۴ روز کاری انجام می‌شود.',kw:'زمان رسیدن تحویل ارسال چند روز کی می‌رسد'},
+    {id:'f7',q:'روش پرداخت چیست؟',a:'پس از تأیید سفارش، روش پرداخت (کارت‌به‌کارت یا پرداخت در محل) توسط مدیر هماهنگ می‌شود.',kw:'پرداخت کارت واریز درگاه نقدی'},
+    {id:'f8',q:'سفارشم را چطور پیگیری کنم؟',a:'از صفحه‌ی «پیگیری سفارش» با کد سفارش و شماره‌ی موبایل ثبت‌شده، وضعیت را ببینید.',kw:'پیگیری وضعیت سفارش کد رهگیری'},
+    {id:'f9',q:'کد سفارش را از کجا پیدا کنم؟',a:'کد سفارش بلافاصله پس از ثبت سفارش نمایش داده می‌شود و در حساب کاربری شما هم دیده می‌شود.',kw:'کد سفارش کجا پیدا گم'},
+    {id:'f10',q:'می‌توانم سفارشم را لغو کنم؟',a:'تا قبل از تأیید مدیر امکان لغو وجود دارد. کد سفارش و درخواست لغو را برای پشتیبانی بفرستید تا به مدیر ارجاع شود.',kw:'لغو کنسل انصراف سفارش'},
+    {id:'f11',q:'سایز دستبند را چطور انتخاب کنم؟',a:'دور مچ دست را با متر پارچه‌ای اندازه بگیرید و اندازه را در توضیح سفارش بنویسید. اندازه‌ی هر دستبند در صفحه‌ی آن آمده است.',kw:'سایز اندازه دستبند مچ'},
+    {id:'f12',q:'طول زنجیر گردنبند چقدر است؟',a:'طول زنجیر هر گردنبند در صفحه‌ی همان محصول نوشته شده است.',kw:'طول زنجیر گردنبند بلندی'},
+    {id:'f13',q:'گوشواره‌ها برای پوست حساس مناسب‌اند؟',a:'جنس قلاب هر گوشواره در صفحه‌ی محصول آمده است. برای پوست بسیار حساس، پیش از خرید از پشتیبانی بپرسید.',kw:'حساسیت پوست حساس قلاب گوشواره'},
+    {id:'f14',q:'آیا بسته‌بندی هدیه دارید؟',a:'محصولات در جعبه‌ی مخصوص زرنگار ارسال می‌شوند و می‌توانید در توضیح سفارش بنویسید که هدیه است.',kw:'هدیه بسته بندی جعبه کادو'},
+    {id:'f15',q:'آیا ضمانت اصالت یا گارانتی دارید؟',a:'درباره‌ی ضمانت هر محصول، پیام شما برای مدیر ارجاع می‌شود تا پاسخ دقیق بدهد.',kw:'ضمانت گارانتی اصالت اصل'},
+    {id:'f16',q:'رنگ محصول با عکس تفاوت دارد؟',a:'ممکن است نور و صفحه‌ی نمایش کمی رنگ را متفاوت نشان دهد.',kw:'رنگ تفاوت عکس واقعی فرق'},
+    {id:'f17',q:'موجودی محصول را از کجا بفهمم؟',a:'موجودی هر محصول در صفحه‌ی همان محصول نمایش داده می‌شود.',kw:'موجودی موجود ناموجود تعداد'},
+    {id:'f18',q:'خرید عمده تخفیف دارد؟',a:'سفارش‌های عمده موردی بررسی می‌شود؛ درخواست خود را برای پشتیبانی بنویسید تا به مدیر ارجاع شود.',kw:'عمده تخفیف تعداد بالا همکاری'},
+    {id:'f19',q:'برای خرید باید ثبت‌نام کنم؟',a:'بله، برای ثبت سفارش باید با شماره‌ی موبایل ثبت‌نام کنید یا وارد حساب شوید. ثبت‌نام فقط چند ثانیه طول می‌کشد و همه‌ی سفارش‌هایتان در حساب کاربری دیده می‌شود.',kw:'ثبت نام عضویت حساب کاربری ورود خرید اجباری'},
+    {id:'f20',q:'پشتیبانی چه ساعتی پاسخ می‌دهد؟',a:'پیام‌ها همیشه ثبت می‌شوند و مدیر در ساعات کاری پاسخ می‌دهد.',kw:'ساعت پاسخگویی پشتیبانی کاری'},
+    {id:'f21',q:'می‌توانم نشانی را بعد از ثبت سفارش تغییر دهم؟',a:'تا قبل از تأیید مدیر ممکن است. نشانی جدید را با کد سفارش برای پشتیبانی بفرستید تا به مدیر ارجاع شود.',kw:'تغییر نشانی آدرس اصلاح'}
+   ]
+  };
+}
+function load(){
+  try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
+  if(!db||!db.products){db=seed();save()}
+  else if(db.meta?.seedVer!==SEED_VER){const sd=seed(),oldP=db.products||[];db.products=sd.products.map(p=>{const o=oldP.find(x=>x.id===p.id);return o?{...p,stock:o.stock,draftText:o.draftText,aiText:o.aiText,textStatus:o.textStatus||'none'}:p});db.faq=sd.faq;db.meta={...(db.meta||{}),seedVer:SEED_VER};db.settings=db.settings||{};db.settings.n8nPushed=0;save()}
+}
+function save(){if(!PERSIST())return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('حافظه‌ی مرورگر پر است؛ تصاویر کم‌حجم‌تری انتخاب کنید.','bad')}}
+const PERSIST=()=>!TESTING;
+const getCart=()=>{try{return JSON.parse(localStorage.getItem(CARTKEY)||'[]')}catch(e){return[]}};
+const setCart=c=>{localStorage.setItem(CARTKEY,JSON.stringify(c));drawBar()};
+const sessUser=()=>{const id=localStorage.getItem(SESSKEY);return db.users.find(u=>u.id===id)||null};
+const isAdmin=()=>sessUser()?.role==='manager';
+
+/* ---------- پیام‌رسان مدیر (شبیه‌سازی کانال تلگرام) ---------- */
+function managerSend(m){
+  const msg={id:uid(),time:Date.now(),handled:false,...m};
+  db.inbox.unshift(msg);if(db.inbox.length>300)db.inbox.length=300;save();
+  if(!TESTING&&isAdmin()){toast('پیام جدید در کانال مدیر','');if(location.hash.startsWith('#/admin'))render()}
+  return msg;
+}
+function notifyCustomer(order,text){
+  db.notifications.unshift({id:uid(),code:order.code,phone:order.phone,text,time:Date.now()});
+  order.history.push({t:Date.now(),status:order.status,text});save();
+}
+
+/* =====================================================================
+   لایه‌ی هوش مصنوعی
+   ===================================================================== */
+const PROMPTS={
+ classify:{v:'1.0',title:'دسته‌بندی پیام پشتیبانی',io:'ورودی: متن پیام مشتری | خروجی: JSON با کلید category',
+  system:`تو دسته‌بند پیام‌های پشتیبانی فروشگاه زیورآلات «زرنگار» هستی.
+هر پیام را فقط در یکی از این برچسب‌ها قرار بده:
+order_status = پرسش درباره‌ی وضعیت یا پیگیری سفارش
+product_question = پرسش درباره‌ی محصول، ارسال، پرداخت یا نگهداری
+referral = درخواست مرجوعی، تعویض یا لغو
+complaint = شکایت یا نارضایتی
+other = هر چیز دیگر
+فقط یک JSON بنویس و هیچ متن دیگری نیاور: {"category":"..."}`},
+ faq:{v:'1.0',title:'انتخاب پاسخ از پایگاه دانش',io:'ورودی: پرسش مشتری + فهرست پرسش و پاسخ‌ها | خروجی: JSON با کلید faq_id (یا null)',
+  system:`تو فقط یک انتخاب‌گر هستی و خودت هیچ پاسخی نمی‌نویسی.
+فهرست پرسش‌های ثبت‌شده‌ی فروشگاه در ادامه آمده است. اگر پرسش مشتری دقیقاً با یکی از آن‌ها هم‌معنی است، شناسه‌ی آن را بده.
+اگر هیچ‌کدام مناسب نیست، faq_id را null بگذار. هرگز قیمت، زمان تحویل یا موجودی از خودت نساز.
+فقط JSON بنویس: {"faq_id":"f3"} یا {"faq_id":null}`},
+ assistant:{v:'1.0',title:'دستیار خرید هوشمند',io:'ورودی: خواست مشتری + فهرست محصولات موجود | خروجی: JSON {relevant, reply, product_ids}',
+  system:`تو دستیار خرید فروشگاه زیورآلات «زرنگار» هستی.
+فقط از میان محصولات فهرست داده‌شده پیشنهاد بده و شناسه‌ی آن‌ها را در product_ids بگذار.
+به پرسش‌هایی که به فروشگاه و خرید زیورآلات مربوط نیست پاسخ نده؛ در این حالت relevant=false بگذار.
+در reply حداکثر دو جمله‌ی فارسی و دوستانه بنویس. در reply هیچ عددی، قیمتی یا موجودی ننویس.
+محصول ناموجود (stock=0) را پیشنهاد نده. اگر محصول مناسبی نیست، product_ids را خالی بگذار و صادقانه بگو.
+فقط JSON بنویس: {"relevant":true,"reply":"...","product_ids":["p1"]}`},
+ productText:{v:'1.0',title:'تولید متن محصول',io:'ورودی: مشخصات ثبت‌شده‌ی محصول | خروجی: JSON {description, caption, hashtags[5]}',
+  system:`تو نویسنده‌ی برند «زرنگار» هستی. لحن برند: گرم، شاعرانه و بی‌ادعا؛ مخاطب زنان ۲۰ تا ۴۵ ساله که زیورآلات ایرانی می‌خواهند.
+فقط بر پایه‌ی مشخصات داده‌شده بنویس. ویژگی، جنس، نگین، قیمت، تخفیف یا ضمانتی که در داده نیست نساز.
+خروجی فقط JSON باشد: {"description":"حداکثر ۸۰ کلمه","caption":"کپشن کوتاه شبکه‌ی اجتماعی","hashtags":["#...","#...","#...","#...","#..."]}
+دقیقاً ۵ هشتگ بده.`},
+ summary:{v:'1.0',title:'خلاصه‌ی روزانه برای مدیر',io:'ورودی: اعداد محاسبه‌شده | خروجی: JSON {summary} سه‌جمله‌ای',
+  system:`تو دستیار گزارش‌گیری مدیر فروشگاه هستی. با اعداد داده‌شده یک خلاصه‌ی دقیقاً سه‌جمله‌ای فارسی بنویس.
+فقط از همان اعداد استفاده کن و عدد جدیدی نساز، گرد نکن و مبلغ را همان‌طور که داده شده بنویس.
+فقط JSON بنویس: {"summary":"جمله‌ی اول. جمله‌ی دوم. جمله‌ی سوم."}`}
+};
+const MODELS={gemini:'gemini-2.0-flash',openai:'gpt-4o-mini',anthropic:'claude-sonnet-5-5'};
+let curAttempt=1;
+function parseJSON(t){
+  if(t&&typeof t==='object')return t;
+  const s=String(t||'').replace(/```json|```/g,'');
+  const a=s.indexOf('{'),b=s.lastIndexOf('}');
+  if(a<0||b<a)throw new Error('خروجی مدل JSON معتبر نبود');
+  try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('خروجی مدل JSON معتبر نبود')}
+}
+/* برمی‌گرداند: null (حالت شبیه‌سازی: منطق محلی اجرا شود) یا متن پاسخ مدل */
+async function callLLM(system,user){
+  const s=db.settings;
+  if(s.simFail==='always')throw new Error('سرویس هوش مصنوعی پاسخ نداد (خطای شبیه‌سازی‌شده)');
+  if(s.simFail==='twice'&&curAttempt<3)throw new Error('سرویس هوش مصنوعی موقتاً در دسترس نبود (خطای شبیه‌سازی‌شده)');
+  if(s.provider==='sim')return null;
+  if(!s.apiKey)throw new Error('کلید API در تنظیمات وارد نشده است');
+  const model=s.model||MODELS[s.provider];
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
+  try{
+    let res,j;
+    if(s.provider==='gemini'){
+      res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':s.apiKey},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{temperature:.3,responseMimeType:'application/json'}})});
+      j=await res.json();if(!res.ok)throw new Error(j.error?.message||'خطای Gemini');
+      return j.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    }
+    if(s.provider==='openai'){
+      res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.apiKey},body:JSON.stringify({model,temperature:.3,response_format:{type:'json_object'},messages:[{role:'system',content:system},{role:'user',content:user}]})});
+      j=await res.json();if(!res.ok)throw new Error(j.error?.message||'خطای OpenAI');
+      return j.choices?.[0]?.message?.content||'';
+    }
+    if(s.provider==='anthropic'){
+      res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-api-key':s.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:1024,temperature:.3,system,messages:[{role:'user',content:user}]})});
+      j=await res.json();if(!res.ok)throw new Error(j.error?.message||'خطای Anthropic');
+      return j.content?.[0]?.text||'';
+    }
+    throw new Error('ارائه‌دهنده‌ی نامعتبر');
+  }catch(e){if(e.name==='AbortError')throw new Error('پاسخ سرویس هوش مصنوعی دیر رسید');throw e}
+  finally{clearTimeout(to)}
+}
+/* ضدساختگی: همه‌ی عددهای متن باید در مجموعه‌ی داده‌ی مجاز باشند */
+function numSet(text){return new Set((toEn(text).match(/\d[\d,٬.]*/g)||[]).map(x=>x.replace(/[,٬]/g,'').replace(/\.$/,'')))}
+function numbersSubset(text,corpus){const allowed=numSet(corpus);for(const n of numSet(text))if(!allowed.has(n))return false;return true}
+const countWords=s=>String(s).trim().split(/\s+/).filter(Boolean).length;
+
+/* ---------- منطق محلی (حالت بدون مدل زبانی) ---------- */
+const CAT_LABEL={order_status:'وضعیت سفارش',product_question:'پرسش درباره‌ی محصول',referral:'مرجوعی',complaint:'شکایت',other:'سایر'};
+function localClassify(text){
+  const t=normFa(text);
+  const has=a=>a.some(w=>t.includes(w));
+  if(has(['شکایت','ناراضی','نارضایتی','افتضاح','خراب','شکسته','بدقول','کلاهبردار','بد بود','مشکل داره','دیر رسید']))return'complaint';
+  if(has(['مرجوع','برگشت','پس بدم','پس بدهم','عودت','تعویض','پس میدم','پس می دم']))return'referral';
+  if(/zn-[a-z0-9]{4,}/.test(t)||has(['پیگیری','وضعیت سفارش','سفارشم','سفارش من','کد سفارش','کجاست']))return'order_status';
+  if(has(['جنس','عیار','نقره','فیروزه','نگین','سایز','اندازه','ارسال','پرداخت','نگهداری','موجود','هدیه','ضمانت','رنگ','قیمت','تیره','زنجیر','قلاب','تخفیف','ثبت نام']))return'product_question';
+  return'other';
+}
+const STOP=new Set(['که','را','از','به','در','با','و','یا','این','آن','هم','برای','چه','چی','چند','چقدر','آیا','است','هست','می','میشه','می‌شود','شود','شه','من','ما','شما','کنم','کنید','باید','بود','تا','یک','هر','کجا','چطور','چگونه','دارید','دارد','هستند']);
+const toks=s=>normFa(s).split(' ').filter(w=>w.length>1&&!STOP.has(w));
+function tokHit(a,b){return a===b||(a.length>=4&&b.length>=4&&(a.startsWith(b)||b.startsWith(a)))}
+function localFaq(text){
+  const q=toks(text);let best=null,bs=0;
+  for(const f of db.faq){
+    const ft=toks(f.q),kt=toks(f.kw||'');let sc=0;
+    for(const w of q){if(kt.some(k=>tokHit(w,k)))sc+=2;else if(ft.some(k=>tokHit(w,k)))sc+=1}
+    if(sc>bs){bs=sc;best=f}
+  }
+  return bs>=2?best.id:null;
+}
+function localAssistant(text){
+  const t=normFa(text);
+  const rel=['زیور','گردنبند','گوشواره','دستبند','هدیه','نقره','فیروزه','نگین','قیمت','بودجه','تومان','میلیون','خرید','پیشنهاد','سایت','فروشگاه','مادر','همسر','دوست','تولد','سنتی','ساده','شیک','ارزان','لاجورد','محصول','انگشتر','نیلی','سرمه','آبی','مجلسی'].some(w=>t.includes(w));
+  if(!rel)return{relevant:false,reply:'',product_ids:[]};
+  let list=db.products.filter(p=>p.stock>0);
+  const cats=[['ست',['ست مجلسی','ست گردنبند','یک ست','ست هدیه','ست کامل','ست طلایی']],['انگشتر',['انگشتر','حلقه']],['گردنبند',['گردنبند','آویز','زنجیر']],['گوشواره',['گوشواره','گوش']],['دستبند',['دستبند','مچ','بنگل']]];
+  for(const [c,ws] of cats)if(ws.some(w=>t.includes(w))){list=list.filter(p=>p.category===c);break}
+  const raw=toEn(text).replace(/[٫,]/g,m=>m==='٫'?'.':'').replace(/ي/g,'ی');const m=raw.match(/(\d+(?:\.\d+)?)\s*(میلیون|هزار)?/);
+  let budget=null;
+  if(m&&(t.includes('بودجه')||t.includes('تومان')||t.includes('میلیون')||t.includes('زیر')||t.includes('تا '))){
+    let n=parseFloat(m[1]);if(m[2]==='میلیون')n*=1e6;else if(m[2]==='هزار')n*=1e3;
+    if(n>=100000)budget=n;
+  }
+  if(budget)list=list.filter(p=>p.price<=budget);
+  if(t.includes('سرمه')||t.includes('نیلی')||t.includes('آبی'))list=list.sort((a,b)=>(b.stone.includes('آبی')?1:0)-(a.stone.includes('آبی')?1:0));
+  if(t.includes('ارزان'))list=list.sort((a,b)=>a.price-b.price);
+  list=list.slice(0,3);
+  if(!list.length)return{relevant:true,reply:'متأسفانه محصولی با این شرایط در فروشگاه نداریم. می‌توانید بودجه یا نوع زیور را تغییر دهید.',product_ids:[]};
+  return{relevant:true,reply:'با توجه به خواسته‌ی شما، این محصولات را از فروشگاه پیشنهاد می‌کنم.',product_ids:list.map(p=>p.id)};
+}
+function localProductText(p){
+  const bits=[`${p.name} ${p.category==='گردنبند'?'گردنبندی':p.category==='گوشواره'?'گوشواره‌ای':'دستبندی'} است`];
+  let d=`${p.name}؛ ${p.desc||''} ${p.material?'جنس: '+p.material+'. ':''}${p.stone?'نگین: '+p.stone+'. ':''}با طراحی الهام‌گرفته از نقوش ایرانی، همراهی ساده و دلنشین برای روزهای شما.`.replace(/\s+/g,' ').trim();
+  const w=d.split(' ');if(w.length>78)d=w.slice(0,78).join(' ')+'.';
+  void bits;
+  return{description:d,caption:`${p.name}؛ ظرافتی از ایران برای شما ✨`,hashtags:['#زرنگار','#زیورآلات_ایرانی','#'+p.category,'#هدیه','#'+(p.stone||'نگین').split(' ')[0].replace(/\s/g,'_')]};
+}
+function statsToday(){
+  const d0=new Date();d0.setHours(0,0,0,0);
+  const today=db.orders.filter(o=>o.createdAt>=d0.getTime());
+  const sold=today.filter(o=>['approved','shipped','delivered'].includes(o.status));
+  return{orders:today.length,sales:sold.reduce((s,o)=>s+o.total,0),pending:db.orders.filter(o=>o.status==='pending').length};
+}
+function localSummary(s){return `امروز ${fmt(s.orders)} سفارش ثبت شد. مجموع فروش تأییدشده‌ی امروز ${money(s.sales)} است. در حال حاضر ${fmt(s.pending)} سفارش منتظر تأیید شماست.`}
+
+/* =====================================================================
+   موتور ورک‌فلو: هر گام ثبت می‌شود، گام‌های API تا ۳ بار Retry می‌شوند
+   ===================================================================== */
+async function runWF(name,trigger,fn){
+  const run={id:uid(),wf:name,trigger,start:Date.now(),steps:[],status:'running'};
+  db.runs.unshift(run);if(db.runs.length>150)db.runs.length=150;
+  const ctx={
+    async step(label,f,opt={}){
+      const maxA=opt.retry||1;const st={label,status:'running',attempts:0,ms:0,note:''};run.steps.push(st);
+      const t0=Date.now();let lastErr;
+      for(let a=1;a<=maxA;a++){
+        st.attempts=a;curAttempt=a;
+        try{const out=await f(st);st.status=st.status==='running'?'ok':st.status;st.ms=Date.now()-t0;curAttempt=1;return out}
+        catch(e){lastErr=e;st.note=e.message;if(a<maxA)await sleep(TESTING?5:350*a)}
+      }
+      st.status='failed';st.ms=Date.now()-t0;curAttempt=1;
+      const err=new Error(lastErr.message);err.step=label;throw err;
+    }
+  };
+  try{
+    const out=await fn(ctx);
+    run.status='ok';run.end=Date.now();save();return out;
+  }catch(e){
+    run.status='failed';run.end=Date.now();run.error=e.message;
+    errorWorkflow(name,e.step||'—',e.message);
+    save();throw e;
+  }
+}
+/* ورک‌فلوی مشترک خطا */
+function errorWorkflow(wf,step,message){
+  const rec={id:uid(),time:Date.now(),wf,step,message};
+  db.errors.unshift(rec);if(db.errors.length>100)db.errors.length=100;
+  managerSend({kind:'error',text:`⚠️ خطا در ورک‌فلو\nنام: ${wf}\nمرحله: ${step}\nزمان: ${nowStr(rec.time)}\nپیام: ${message}`});
+}
+
+/* ---------- ورک‌فلو ۱: ثبت و تأیید سفارش ---------- */
+function validateOrder(p){
+  const errors={};
+  const name=(p.name||'').trim();if(name.length<3)errors.name='نام و نام خانوادگی را کامل وارد کنید.';
+  const phone=toEn(p.phone||'').replace(/[\s-]/g,'');if(!/^09\d{9}$/.test(phone))errors.phone='شماره‌ی موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.';
+  const address=(p.address||'').trim();if(address.length<10)errors.address='نشانی را کامل (حداقل ۱۰ حرف) وارد کنید.';
+  const lines=[];let total=0;
+  if(!Array.isArray(p.items)||!p.items.length)errors.items='سبد خرید خالی است.';
+  else for(const it of p.items){
+    const pr=db.products.find(x=>x.id===it.id);
+    if(!pr){errors.items='یکی از محصولات سبد دیگر در فروشگاه نیست.';break}
+    const q=Number(it.qty);
+    if(!Number.isInteger(q)||q<1||q>10){errors.items=`تعداد «${pr.name}» باید عددی بین ۱ تا ۱۰ باشد.`;break}
+    const size=String(it.size||'');
+    if(pr.sizes?.length&&!pr.sizes.includes(size)){errors.items=`${pr.sizeLabel||'اندازه'} «${pr.name}» را انتخاب کنید.`;break}
+    const used=lines.filter(l=>l.id===pr.id).reduce((a,l)=>a+l.qty,0);
+    if(used+q>pr.stock){errors.items=`موجودی «${pr.name}» کافی نیست (موجودی: ${fmt(pr.stock)}).`;break}
+    lines.push({id:pr.id,name:pr.name,price:pr.price,qty:q,size:pr.sizes?.length?size:''});total+=pr.price*q; /* مبلغ همیشه از قیمت ثبت‌شده محاسبه می‌شود نه از مرورگر */
+  }
+  if(!errors.items&&!(total>0))errors.items='مبلغ سفارش نامعتبر است.';
+  return{ok:!Object.keys(errors).length,errors,clean:{name,phone,address,note:(p.note||'').trim().slice(0,300),lines,total}};
+}
+function makeOrderCode(){
+  const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for(let k=0;k<20;k++){
+    let c='ZN-';for(let i=0;i<6;i++)c+=al[Math.floor(Math.random()*al.length)];
+    if(!db.orders.some(o=>o.code===c))return c;
+  }
+  throw new Error('ساخت کد یکتا ممکن نشد');
+}
+async function wfOrderIntake(payload){
+  return runWF('ثبت و تأیید سفارش','فرم ثبت سفارش فروشگاه',async ctx=>{
+    const v=await ctx.step('بررسی فیلدهای الزامی (نام، موبایل، نشانی، اقلام، مبلغ)',()=>validateOrder(payload));
+    if(!v.ok){
+      await ctx.step('نمایش خطا و اعلان نقص به مدیر',()=>managerSend({kind:'warn',text:`⚠️ تلاش برای ثبت سفارش ناقص\n${Object.values(v.errors).join('\n')}`}));
+      return{ok:false,errors:v.errors};
+    }
+    const dupe=await ctx.step('بررسی ارسال تکراری فرم',st=>{const o=payload.token&&db.orders.find(x=>x.token===payload.token);if(o)st.note='ارسال تکراری: همان سفارش قبلی برگردانده شد';return o||null});
+    if(dupe)return{ok:true,order:dupe,duplicate:true};
+    const code=await ctx.step('ساخت کد سفارش یکتا و بررسی تکراری‌نبودن',()=>makeOrderCode());
+    const order=await ctx.step('ثبت سفارش در جدول سفارش‌ها و رزرو موجودی',()=>{
+      const c=v.clean;
+      const o={code,token:payload.token||'',userId:payload.userId||'',name:c.name,phone:c.phone,address:c.address,note:c.note,items:c.lines,total:c.total,status:'pending',createdAt:Date.now(),history:[{t:Date.now(),status:'pending',text:'سفارش ثبت شد و منتظر تأیید مدیر است.'}]};
+      c.lines.forEach(l=>{db.products.find(p=>p.id===l.id).stock-=l.qty});
+      db.orders.unshift(o);save();return o;
+    });
+    await ctx.step('ارسال خلاصه‌ی سفارش به مدیر با دکمه‌های تأیید و رد',()=>managerSend({kind:'order',ref:order.code,text:`🛍 سفارش جدید ${order.code}\nمشتری: ${order.name} (${order.phone})\n${order.items.map(i=>`• ${i.name}${i.size?' ('+i.size+')':''} × ${fmt(i.qty)}`).join('\n')}\nمبلغ کل: ${money(order.total)}\nنشانی: ${order.address}`,buttons:[{id:'approve',label:'✅ تأیید',cls:''},{id:'reject',label:'❌ رد',cls:'bad'}]}));
+    return{ok:true,order};
+  });
+}
+async function wfOrderDecision(code,decision){
+  return runWF('تأیید یا رد سفارش توسط مدیر','انتخاب مدیر در کانال پیام',async ctx=>{
+    const o=await ctx.step('یافتن سفارش در جدول',()=>{const x=db.orders.find(o=>o.code===code);if(!x)throw new Error('سفارش پیدا نشد');return x});
+    if(o.status!=='pending')throw new Error('این سفارش قبلاً تعیین تکلیف شده است');
+    await ctx.step('به‌روزرسانی وضعیت سفارش در فروشگاه',()=>{
+      o.status=decision==='approve'?'approved':'rejected';
+      if(decision!=='approve')o.items.forEach(l=>{const p=db.products.find(p=>p.id===l.id);if(p)p.stock+=l.qty});
+      save();
+    });
+    await ctx.step('ارسال پیام نتیجه به مشتری',()=>notifyCustomer(o,decision==='approve'?`سفارش ${o.code} تأیید شد و به‌زودی آماده‌ی ارسال می‌شود.`:`متأسفیم؛ سفارش ${o.code} تأیید نشد. برای اطلاعات بیشتر با پشتیبانی تماس بگیرید.`));
+    return o;
+  });
+}
+
+/* ---------- ورک‌فلو ۲: پشتیبانی مشتری ---------- */
+const ORDER_RE=/ZN-[A-Z0-9]{6}/i;
+async function wfSupport(text){
+  return runWF('پشتیبانی مشتری','پیام مشتری در چت',async ctx=>{
+    const cat=await ctx.step('دسته‌بندی پیام با مدل زبانی',async()=>{
+      const r=await callLLM(PROMPTS.classify.system,text);
+      if(r===null)return localClassify(text);
+      const c=parseJSON(r).category;if(!CAT_LABEL[c])throw new Error('دسته‌ی نامعتبر از مدل');return c;
+    },{retry:3});
+    const refer=async(why)=>{
+      await ctx.step('ارجاع پیام به مدیر',()=>managerSend({kind:'ticket',text:`📨 پیام ارجاع‌شده (${CAT_LABEL[cat]})\n«${text}»\nعلت ارجاع: ${why}`}));
+      db.tickets.unshift({id:uid(),time:Date.now(),cat,text});save();
+      return{category:cat,referred:true,reply:'پیام شما برای مدیر فروشگاه ارسال شد و در اولین فرصت پاسخ می‌گیرید. ممنون از صبر شما 🌿'};
+    };
+    if(cat==='complaint')return refer('شکایت');
+    if(cat==='referral')return refer('درخواست مرجوعی، تعویض یا لغو');
+    if(cat==='order_status'){
+      const codeM=toEn(text).toUpperCase().match(ORDER_RE),phM=toEn(text).replace(/[\s-]/g,'').match(/09\d{9}/);
+      if(!codeM||!phM)return{category:cat,referred:false,reply:'برای پیگیری سفارش، لطفاً «کد سفارش» (مثل ZN-AB12CD) و «شماره‌ی موبایل ثبت‌شده» را در یک پیام بنویسید.'};
+      const o=await ctx.step('یافتن سفارش با کد در جدول سفارش‌ها',()=>db.orders.find(x=>x.code===codeM[0]&&x.phone===phM[0])||null);
+      if(!o)return{category:cat,referred:false,reply:'سفارشی با این کد و شماره‌ی موبایل پیدا نشد. لطفاً دوباره بررسی کنید.'};
+      return{category:cat,referred:false,reply:`سفارش ${o.code} در وضعیت «${ST[o.status][0]}» است.\nمبلغ سفارش: ${money(o.total)}\nتاریخ ثبت: ${nowStr(o.createdAt)}`};
+    }
+    if(cat==='product_question'){
+      const fid=await ctx.step('جست‌وجوی پاسخ در پایگاه دانش (فقط پرسش‌وپاسخ‌های ثبت‌شده)',async()=>{
+        const r=await callLLM(PROMPTS.faq.system+'\n\nفهرست:\n'+db.faq.map(f=>`${f.id}: ${f.q}`).join('\n')+'\n\nپرسش مشتری: '+text,text);
+        if(r===null)return localFaq(text);
+        const id=parseJSON(r).faq_id;if(id!==null&&!db.faq.some(f=>f.id===id))throw new Error('شناسه‌ی نامعتبر از مدل');return id;
+      },{retry:3});
+      if(fid){const f=db.faq.find(x=>x.id===fid);return{category:cat,referred:false,faqId:fid,reply:f.a}}
+      return refer('پاسخ این پرسش در پایگاه دانش نیست');
+    }
+    return refer('پیام در دسته‌ی سایر و بدون پاسخ ثبت‌شده');
+  });
+}
+
+/* ---------- دستیار خرید هوشمند ---------- */
+async function wfAssistant(text){
+  return runWF('دستیار خرید هوشمند','پیام مشتری در چت',async ctx=>{
+    const out=await ctx.step('پیشنهاد محصول از میان داده‌های فروشگاه',async()=>{
+      const cat=db.products.map(p=>({id:p.id,name:p.name,category:p.category,price:p.price,stock:p.stock,material:p.material,stone:p.stone,desc:p.desc}));
+      const r=await callLLM(PROMPTS.assistant.system+'\n\nمحصولات:\n'+JSON.stringify(cat),text);
+      if(r===null)return localAssistant(text);
+      const j=parseJSON(r);
+      if(typeof j.relevant!=='boolean'||!Array.isArray(j.product_ids))throw new Error('ساختار پاسخ دستیار نامعتبر بود');
+      return j;
+    },{retry:3});
+    return ctx.step('اعتبارسنجی پاسخ (محصولات واقعی و بدون عدد ساختگی)',()=>{
+      if(!out.relevant)return{relevant:false,reply:'من فقط درباره‌ی محصولات زرنگار و انتخاب زیورآلات می‌توانم کمک کنم 🌿',products:[]};
+      const ids=[...new Set(out.product_ids)].filter(id=>db.products.some(p=>p.id===id&&p.stock>0));
+      let reply=String(out.reply||'').trim();
+      if(!reply||/\d/.test(reply)||!numbersSubset(reply,''))reply=ids.length?'با توجه به خواسته‌ی شما، این محصولات را از فروشگاه پیشنهاد می‌کنم.':'متأسفانه محصول مناسبی در فروشگاه پیدا نکردم.';
+      return{relevant:true,reply,products:ids.map(id=>db.products.find(p=>p.id===id))};
+    });
+  });
+}
+
+/* ---------- ورک‌فلو ۳: تولید متن محصول ---------- */
+function validateProductText(j){
+  if(!j||typeof j.description!=='string'||typeof j.caption!=='string'||!Array.isArray(j.hashtags))throw new Error('ساختار خروجی نامعتبر است');
+  if(countWords(j.description)>80)throw new Error('توضیح بیشتر از ۸۰ کلمه است');
+  if(!j.caption.trim())throw new Error('کپشن خالی است');
+  if(j.hashtags.length!==5||!j.hashtags.every(h=>typeof h==='string'&&h.startsWith('#')))throw new Error('هشتگ‌ها باید دقیقاً ۵ مورد و با # شروع شوند');
+  return{description:j.description.trim(),caption:j.caption.trim(),hashtags:j.hashtags.map(h=>h.replace(/\s/g,'_'))};
+}
+async function wfProductText(pid){
+  return runWF('تولید متن محصول','درخواست مدیر در پنل',async ctx=>{
+    const p=await ctx.step('خواندن مشخصات ثبت‌شده‌ی محصول',()=>{const x=db.products.find(p=>p.id===pid);if(!x)throw new Error('محصول پیدا نشد');return x});
+    const t=await ctx.step('تولید و اعتبارسنجی متن (توضیح ≤۸۰ کلمه، کپشن، ۵ هشتگ)',async()=>{
+      const r=await callLLM(PROMPTS.productText.system,JSON.stringify({name:p.name,category:p.category,material:p.material,stone:p.stone,desc:p.desc}));
+      return validateProductText(r===null?localProductText(p):parseJSON(r));
+    },{retry:3});
+    p.draftText=t;p.textStatus='pending';save();
+    await ctx.step('ارسال متن به مدیر برای تأیید',()=>managerSend({kind:'ptext',ref:pid,text:`✍️ متن پیشنهادی برای «${p.name}»\n\nتوضیح:\n${t.description}\n\nکپشن:\n${t.caption}\n\n${t.hashtags.join(' ')}`,buttons:[{id:'approve',label:'✅ تأیید و ذخیره',cls:''},{id:'reject',label:'❌ رد',cls:'bad'}]}));
+    return t;
+  });
+}
+async function wfProductTextDecision(pid,decision){
+  return runWF('تأیید متن محصول','انتخاب مدیر در کانال پیام',async ctx=>{
+    const p=await ctx.step('یافتن محصول',()=>{const x=db.products.find(p=>p.id===pid);if(!x)throw new Error('محصول پیدا نشد');if(!x.draftText)throw new Error('پیش‌نویسی وجود ندارد');return x});
+    await ctx.step(decision==='approve'?'ذخیره‌ی متن تأییدشده در اطلاعات محصول':'ثبت رد متن',()=>{
+      if(decision==='approve'){p.aiText={...p.draftText,approvedAt:Date.now()};p.textStatus='approved'}else p.textStatus='rejected';
+      delete p.draftText;save();
+    });
+  });
+}
+
+/* ---------- ورک‌فلو ۴: خلاصه‌ی روزانه ---------- */
+async function wfDailySummary(trigger){
+  return runWF('خلاصه‌ی وضعیت روزانه',trigger||'زمان‌بندی روزانه',async ctx=>{
+    const s=await ctx.step('محاسبه‌ی تعداد سفارش‌ها، مجموع فروش و سفارش‌های تأییدنشده',()=>statsToday());
+    const text=await ctx.step('تولید خلاصه‌ی ۳ جمله‌ای با مدل زبانی',async st=>{
+      const r=await callLLM(PROMPTS.summary.system,JSON.stringify({orders_today:fmt(s.orders),sales_today:money(s.sales),pending_orders:fmt(s.pending)}));
+      if(r===null)return localSummary(s);
+      try{
+        const t=String(parseJSON(r).summary||'').trim();
+        const n=t.split(/[.!؟?]+/).map(x=>x.trim()).filter(Boolean).length;
+        if(n!==3)throw new Error('تعداد جمله‌ها سه‌تا نیست');
+        if(!numbersSubset(t,`${s.orders} ${s.sales} ${s.pending}`))throw new Error('عددی خارج از داده در خلاصه آمده');
+        return t;
+      }catch(e){st.note='خروجی مدل رد شد ('+e.message+')؛ قالب ثابت استفاده شد';return localSummary(s)}
+    },{retry:3});
+    await ctx.step('ارسال خلاصه به مدیر',()=>managerSend({kind:'summary',text:`📊 خلاصه‌ی امروز\n${text}\n\nسفارش‌های امروز: ${fmt(s.orders)} | فروش: ${money(s.sales)} | تأییدنشده: ${fmt(s.pending)}`}));
+    db.settings.lastSummary=new Date().toDateString();save();
+    return{text,s};
+  });
+}
+function tickScheduler(){
+  if(TESTING)return;
+  const t=toEn(db.settings.summaryTime||'21:00').split(':');const now=new Date();
+  const due=new Date();due.setHours(+t[0]||21,+t[1]||0,0,0);
+  if(now>=due&&db.settings.lastSummary!==now.toDateString()){
+    db.settings.lastSummary=now.toDateString();save();
+    wfDailySummary('زمان‌بندی روزانه (ساعت '+db.settings.summaryTime+')').catch(()=>{});
+  }
+}
+
+/* پیام‌هایی که دیگر قابل تصمیم نیستند (سفارش یا پیش‌نویس تعیین‌تکلیف شده) بسته می‌شوند */
+function reconcileInbox(){
+  const out=[],seenP={};
+  for(const m of db.inbox){
+    if(m.handled||!m.buttons)continue;
+    let res=null;
+    if(m.kind==='order'){
+      const o=db.orders.find(x=>x.code===m.ref);
+      if(!o)res='سفارش دیگر وجود ندارد';
+      else if(o.status!=='pending')res=o.status==='rejected'?'❌ این سفارش قبلاً رد شده است':'✅ این سفارش قبلاً تعیین تکلیف شده است';
+    }else if(m.kind==='ptext'){
+      const p=db.products.find(x=>x.id===m.ref);
+      if(!p)res='محصول دیگر وجود ندارد';
+      else if(p.textStatus!=='pending'||!p.draftText)res=p.textStatus==='approved'?'✅ این متن قبلاً تأیید شده است':p.textStatus==='rejected'?'❌ این متن قبلاً رد شده است':'پیش‌نویس دیگر معتبر نیست؛ از تب محصولات دوباره تولید کنید';
+      else if(seenP[m.ref])res='با پیش‌نویس جدیدتر جایگزین شد';
+      if(!res)seenP[m.ref]=true;
+    }
+    if(res){m.handled=true;m.result=res;out.push([m.id,res])}
+  }
+  if(out.length){
+    if(typeof useN8n==='function'&&useN8n())out.forEach(([id,r])=>n8nCall('zn-db',{op:'handleInbox',id,result:r},{timeout:15000}).catch(()=>{}));
+    else save();
+  }
+  return out.length;
+}
+/* ---------- اقدام مدیر روی پیام‌های کانال ---------- */
+async function managerAction(msgId,action){
+  const m=db.inbox.find(x=>x.id===msgId);if(!m||m.handled)return;
+  try{
+    if(m.kind==='order')await wfOrderDecision(m.ref,action);
+    else if(m.kind==='ptext')await wfProductTextDecision(m.ref,action);
+    m.handled=true;m.result=action==='approve'?'✅ تأیید شد':'❌ رد شد';save();
+  }catch(e){toast('خطا: '+e.message,'bad');m.handled=true;m.result='خطا: '+e.message;save()}
+  render();
+}
+
+/* =====================================================================
+   رابط کاربری
+   ===================================================================== */
+let toastT;
+function toast(msg,cls=''){const t=$('#toast');if(!t)return;t.textContent=msg;t.className='toast on '+cls;clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast '+cls,2800)}
+function openModal(html){$('#modalRoot').innerHTML=`<div class="modal-bg" data-act="closeModalBg"><div class="modal">${html}</div></div>`}
+function closeModal(){$('#modalRoot').innerHTML=''}
+function confirmBox(msg){return new Promise(res=>{openModal(`<h3>تأیید</h3><p>${esc(msg)}</p><div class="row"><button class="btn bad" id="cy">بله</button><button class="btn alt" id="cn">انصراف</button></div>`);$('#cy').onclick=()=>{closeModal();res(true)};$('#cn').onclick=()=>{closeModal();res(false)}})}
+
+function drawBar(){
+  const cart=getCart().reduce((s,i)=>s+i.qty,0),u=sessUser(),h=location.hash||'#/';
+  const on=p=>h.startsWith(p)?'on':'';
+  $('#bar').innerHTML=`
+   <a class="logo" href="#/"><img src="images/logo-mark.png" alt="زرنگار" style="height:46px;width:auto" onerror="this.style.display='none'"><span>زرنگار<small class="latin">ZARNEGAR</small></span></a>
+   <button class="ibtn burger" data-act="burger" aria-label="منو">☰</button>
+   <nav class="main" id="nav"><a class="${h==='#/'?'on':''}" href="#/">خانه</a><a class="${on('#/catalog')||on('#/product')}" href="#/catalog">فروشگاه</a><a class="${on('#/track')}" href="#/track">پیگیری سفارش</a><a class="${on('#/about')}" href="#/about">درباره‌ی ما</a>${u?.role==='manager'?`<a class="${on('#/admin')}" href="#/admin/dashboard">پنل مدیر</a>`:''}</nav>
+   <div class="sp"></div>
+   ${u?`<a class="ibtn" href="${u.role==='manager'?'#/admin/dashboard':'#/account'}">👤 ${esc(u.name.split(' ')[0])}</a><button class="ibtn" data-act="logout">خروج</button>`:`<a class="ibtn" href="#/login">ورود / ثبت‌نام</a>`}
+   <a class="ibtn" href="#/cart" aria-label="سبد خرید">🛒${cart?`<span class="n">${fmt(cart)}</span>`:''}</a>`;
+  $('#foot').innerHTML=`<div class="row"><div><b>زرنگار</b> | زیورآلات ایرانی<br>طراحی با الهام از نقوش و رنگ‌های ایرانی<br><a href="#/about" style="color:var(--gold)">درباره‌ی ما</a></div><div>بخشی از تصاویر و متن‌های این سایت با کمک هوش مصنوعی ساخته یا ویرایش شده‌اند<br>و پیش از انتشار توسط مدیر بازبینی می‌شوند.</div></div><div class="sig">✦ طراحی و توسعه توسط <b>گروه پندکاسپین</b> ۱۴۰۵ ✦</div>`;
+}
+const stockBadge=p=>p.stock<=0?'<span class="badge bad">ناموجود</span>':p.stock<=3?`<span class="badge warn">تنها ${fmt(p.stock)} عدد</span>`:'<span class="badge ok">موجود</span>';
+const faNum=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
+const weightNote=p=>{if(!p.weight)return'';const g=goldPrice(),gv=Math.round(p.weight*g),wg=p.price-gv;return `<div class="note" style="margin:6px 0"><b>وزن:</b> ${faNum(p.weight)} گرم<br><span class="muted">ارزش طلا (${faNum(p.weight)} گرم × ${money(g)}): ${money(gv)}<br>اجرت ساخت و سود: ${money(Math.max(wg,0))}</span></div>`};
+const pCard=p=>`<a class="card" href="#/product/${p.id}"><div class="img">${imgTag(p,0)}</div><div class="info"><span class="cat">${p.category}</span><h3>${esc(p.name)}</h3><div class="row"><b>${money(p.price)}</b>${stockBadge(p)}</div></div></a>`;
+const emptyBox=(ico,t,link)=>`<div class="empty"><div class="ico">${ico}</div><p>${t}</p>${link||''}</div>`;
+const fieldErr=(e,k)=>e&&e[k]?`<div class="err">${esc(e[k])}</div>`:'';
+
+let routeToken=0;
+async function render(){
+  const my=++routeToken;
+  drawBar();$('#nav')?.classList.remove('on');
+  const h=(location.hash||'#/').slice(1),parts=h.split('/').filter(Boolean);
+  const app=$('#app');
+  try{
+    let html;
+    const r=parts[0]||'';
+    if(r!=='login'&&r!=='register'&&r!=='checkout')authNote=false;
+    if(r==='')html=vHome();
+    else if(r==='catalog'){app.innerHTML=`<div class="grid" style="margin-top:30px">${'<div class="skel"></div>'.repeat(6)}</div>`;await sleep(250);if(my!==routeToken)return;html=vCatalog()}
+    else if(r==='product')html=vProduct(parts[1]);
+    else if(r==='cart')html=vCart();
+    else if(r==='checkout'){if(!sessUser()&&getCart().length){authNote=true;location.hash='#/register';return}html=vCheckout()}
+    else if(r==='done')html=vDone(parts[1]);
+    else if(r==='about')html=vAbout();
+    else if(r==='track')html=vTrack();
+    else if(r==='login')html=vLogin('login');
+    else if(r==='register')html=vLogin('register');
+    else if(r==='account')html=vAccount();
+    else if(r==='admin')html=vAdmin(parts[1]||'dashboard');
+    else html=emptyBox('🔍','صفحه‌ای که دنبالش بودید پیدا نشد.','<a class="btn" href="#/">بازگشت به خانه</a>');
+    if(my!==routeToken)return;
+    app.innerHTML=html;
+    if(r!=='admin'||true)window.scrollTo?.({top:0});
+    after(r,parts);
+  }catch(e){
+    console.error(e);
+    app.innerHTML=emptyBox('⚠️','متأسفانه مشکلی پیش آمد: '+esc(e.message),'<button class="btn" onclick="render()">تلاش دوباره</button>');
+  }
+  drawChat();
+}
+
+/* ----- خانه ----- */
+function vHome(){
+  const P=db.products,pk=(id,i)=>P.find(x=>x.id===id)||P[i%Math.max(P.length,1)];
+  if(!P.length)return emptyBox('💎','هنوز محصولی ثبت نشده است.');
+  const c1=pk('p7',0),c2=pk('p6',1),c3=pk('p8',2),s1=pk('p5',3),s2=pk('p10',4),ex=pk('p7',0);
+  const img=(p)=>imgTag(p,0);
+  const cats=CATS_P.map(c=>({c,p:P.find(x=>x.category===c)})).filter(x=>x.p);
+  const g=goldPrice();
+  const gv=ex.weight?Math.round(ex.weight*g):0,wg=Math.max(ex.price-gv,0);
+  const hero=`<section class="hero2" style="margin:0 -18px;padding-inline:18px"><div class="wrap hgrid">
+   <div class="htxt"><div class="tag latin">ZARNEGAR · IRANIAN JEWELRY · EST. 1405</div>
+    <h1>نگینی از آسمان شب،<br><span>بر قابی از طلا</span></h1>
+    <p>زرنگار برندی ایرانی است. طرح‌های اختصاصی ما از هنر صنایع دستی ایران الهام می‌گیرند و با نگین آبی سرمه‌ای و طلایی دوباره روایت می‌شوند.</p>
+    <div class="hbtns"><a class="btn gold" href="#/catalog">دیدن همه‌ی طرح‌ها</a><a class="btn ghost" href="#/about">داستان زرنگار</a></div>
+    <div class="chips"><span>✦ طرح اختصاصی</span><span>✦ قیمت شفاف با طلای روز</span><span>✦ تأیید هر سفارش توسط مدیر</span></div></div>
+   <div class="collage" aria-hidden="true"><i class="ring"></i><figure class="c1"><a href="#/product/${c1.id}">${img(c1)}</a></figure><figure class="c2"><a href="#/product/${c2.id}">${img(c2)}</a></figure><figure class="c3"><a href="#/product/${c3.id}">${img(c3)}</a></figure><span class="gb gb1">${esc(c1.name)}</span><span class="gb gb2">طرح اختصاصی ✦</span></div>
+  </div></section>
+  <div class="strip"><span>قیمت امروز طلا: <b>${money(g)}</b> برای هر گرم</span><span>●</span><span>${fmt(P.length)} طرح اختصاصی</span><span>●</span><span>الهام از هنر ایران</span><span>●</span><span>پیگیری سفارش با کد</span></div>`;
+  const tiles=`<h2 class="sec">از کجا شروع کنیم؟</h2><div class="tiles">${cats.map(({c,p})=>`<button class="tile" data-act="catgo" data-v="${esc(c)}"><div class="timg">${img(p)}</div><b>${esc(c)}</b><small>${fmt(P.filter(x=>x.category===c).length)} طرح</small></button>`).join('')}</div>`;
+  const sp1=s1?`<section class="spot"><div class="simg"><a href="#/product/${s1.id}">${img(s1)}</a></div><div class="stxt"><div class="tag latin">SIGNATURE SET</div><h2>${esc(s1.name)}</h2><p>${esc(s1.desc)}</p><div class="sprice">${money(s1.price)}</div>${s1.weight?`<div class="muted">وزن: ${faNum(s1.weight)} گرم</div>`:''}<a class="btn" href="#/product/${s1.id}">دیدن جزئیات</a></div></section>`:'';
+  const all=`<h2 class="sec">همه‌ی طرح‌های زرنگار</h2><div class="grid">${P.map(pCard).join('')}</div>`;
+  const sp2=s2?`<section class="spot rev"><div class="simg"><a href="#/product/${s2.id}">${img(s2)}</a></div><div class="stxt"><div class="tag latin">INSPIRED BY THE CYPRESS</div><h2>${esc(s2.name)}</h2><p>سرو نماد پایداری و آزادگی در فرهنگ ایرانی است. این سنجاق سینه فرم کشیده و موج‌دار سرو را به یک قاب طلایی با نگین آبی سرمه‌ای تبدیل کرده است.</p><div class="sprice">${money(s2.price)}</div><a class="btn" href="#/product/${s2.id}">دیدن جزئیات</a></div></section>`:'';
+  const steps=`<h2 class="sec">خرید در چهار قدم</h2><div class="steps4"><div><i>۱</i><b>انتخاب</b><span>محصول و سایز را انتخاب کنید و به سبد بیفزایید.</span></div><div><i>۲</i><b>ثبت‌نام</b><span>با شماره‌ی موبایل حساب بسازید و نشانی را وارد کنید.</span></div><div><i>۳</i><b>تأیید مدیر</b><span>مدیر فروشگاه سفارش را بررسی و تأیید می‌کند.</span></div><div><i>۴</i><b>پیگیری</b><span>با کد سفارش، وضعیت را همیشه از سایت ببینید.</span></div></div>`;
+  const price=ex.weight?`<section class="pbox"><div class="ptxt"><div class="tag latin">TRANSPARENT PRICING</div><h2>قیمتی که می‌بینید، حسابش را هم می‌بینید</h2><p>قیمت هر قطعه از وزن آن و قیمت روز طلا ساخته می‌شود. مثلاً «${esc(ex.name)}»:</p></div><div class="pcalc"><div><small>وزن</small><b>${faNum(ex.weight)} گرم</b></div><em>×</em><div><small>طلای امروز</small><b>${money(g)}</b></div><em>=</em><div><small>ارزش طلا</small><b>${money(gv)}</b></div><em>+</em><div><small>اجرت و سود</small><b>${money(wg)}</b></div><em>=</em><div class="tot"><small>قیمت نهایی</small><b>${money(ex.price)}</b></div></div></section>`:'';
+  const quote=`<section class="quote"><img src="images/logo-mark.png" alt="" onerror="this.style.display='none'"><p>«زر» یعنی طلا و «نگار» یعنی نقش.<br>زرنگار یعنی نقشی که بر طلا می‌نشیند.</p><a class="btn gold" href="#/about">درباره‌ی زرنگار</a></section>`;
+  const help=`<div class="features"><div class="feat"><b>دستیار خرید</b>از دکمه‌ی چت پایین صفحه بپرسید چه چیزی برای شما یا هدیه‌تان مناسب است.</div><div class="feat"><b>سفارش اختصاصی</b>طرحی در ذهن دارید؟ در چت بنویسید تا به مدیر ارجاع شود.</div><div class="feat"><b>پیگیری ساده</b>با کد سفارش و شماره‌ی موبایل وضعیت را ببینید.</div></div>`;
+  const vids=`<div id="adv" class="vwrap" style="margin-top:44px"><h2 class="sec">ویدئوی زرنگار</h2><video controls preload="metadata" playsinline src="videos/ad.mp4" onerror="document.getElementById('adv')?.remove()"></video></div>
+  <div id="reels" class="vwrap" style="margin-top:20px"><h2 class="sec">ریلز</h2><video controls preload="metadata" playsinline src="videos/reels.mp4" style="max-width:340px;margin:auto;display:block" onerror="document.getElementById('reels')?.remove()"></video></div>`;
+  return hero+tiles+sp1+all+sp2+steps+price+quote+help+vids;
+}
+
+/* ----- فروشگاه ----- */
+let F={q:'',cat:'',sort:'new'};
+function catalogList(){
+  let l=db.products.filter(p=>(!F.cat||p.category===F.cat)&&(!F.q||normFa(p.name+' '+p.category+' '+p.stone+' '+p.material+' '+p.desc).includes(normFa(F.q))));
+  if(F.sort==='low')l=l.sort((a,b)=>a.price-b.price);else if(F.sort==='high')l=l.sort((a,b)=>b.price-a.price);else l=l.sort((a,b)=>b.created-a.created);
+  return l;
+}
+function vCatalog(){
+  return `<h2 class="sec">فروشگاه</h2><div class="toolbar"><input type="search" id="q" placeholder="جست‌وجو در محصولات…" value="${esc(F.q)}"><select id="sort" style="width:auto"><option value="new" ${F.sort==='new'?'selected':''}>جدیدترین</option><option value="low" ${F.sort==='low'?'selected':''}>ارزان‌ترین</option><option value="high" ${F.sort==='high'?'selected':''}>گران‌ترین</option></select></div>
+  <div class="toolbar" style="margin-top:-10px"><button class="chip ${!F.cat?'on':''}" data-act="cat" data-v="">همه</button>${CATS_P.map(c=>`<button class="chip ${F.cat===c?'on':''}" data-act="cat" data-v="${c}">${c}</button>`).join('')}</div>
+  <div id="plist">${plistHtml()}</div>`;
+}
+const plistHtml=()=>{const l=catalogList();return l.length?`<div class="grid">${l.map(pCard).join('')}</div>`:emptyBox('🔍','محصولی با این جست‌وجو پیدا نشد.','<button class="btn alt" data-act="clearF">پاک‌کردن فیلترها</button>')};
+
+function vProduct(id){
+  const p=db.products.find(x=>x.id===id);
+  if(!p)return emptyBox('💎','این محصول پیدا نشد.','<a class="btn" href="#/catalog">بازگشت به فروشگاه</a>');
+  const t=p.aiText;const rel=db.products.filter(x=>x.id!==p.id).slice(0,3);
+  return `<div class="pd"><div class="gal"><div class="main" id="gmain">${imgTag(p,0)}</div><div class="thumbs">${[...Array(Math.max(1,(p.images||[]).filter(Boolean).length)).keys()].map(i=>`<button class="${i?'':'on'}" data-act="gimg" data-i="${i}" data-id="${p.id}">${imgTag(p,i)}</button>`).join('')}${p.video?`<button data-act="gvid" data-id="${p.id}" title="ویدئو" style="font-size:26px">▶</button>`:''}</div></div>
+  <div><span class="cat">${p.category}</span><h1 style="margin:0 0 6px;color:var(--lapis)">${esc(p.name)}</h1><div class="price">${money(p.price)}</div>${weightNote(p)}<div style="margin:6px 0">${stockBadge(p)}</div>
+  <p>${esc(t?t.description:p.desc)}</p>${t?'<span class="badge ai">متن با کمک هوش مصنوعی نوشته و توسط مدیر تأیید شده</span>':''}
+  <table class="spec"><tr><td>دسته</td><td>${p.category}</td></tr><tr><td>جنس</td><td>${esc(p.material)||'—'}</td></tr><tr><td>نگین</td><td>${esc(p.stone)||'—'}</td></tr>${p.sizes?.length?`<tr><td>${esc(p.sizeLabel||'اندازه')}</td><td>${p.sizes.map(esc).join('، ')}</td></tr>`:''}</table>
+  ${p.stock>0&&p.sizes?.length?`<div style="margin:10px 0"><label style="display:block;margin-bottom:4px"><b>${esc(p.sizeLabel||'اندازه')}</b></label><select id="szv" style="min-width:260px"><option value="">انتخاب کنید…</option>${p.sizes.map(z=>`<option value="${esc(z)}">${esc(z)}</option>`).join('')}</select></div>`:''}
+  ${p.stock>0?`<div class="row" style="justify-content:flex-start;gap:14px"><div class="qty"><button data-act="qm">−</button><span id="qv">1</span><button data-act="qp" data-max="${Math.min(10,p.stock)}">+</button></div><button class="btn" data-act="add" data-id="${p.id}">افزودن به سبد</button></div>`:'<button class="btn" disabled>ناموجود</button>'}
+  <p style="margin-top:14px"><button class="btn alt sm" data-act="openChat">از دستیار خرید بپرسید</button></p></div></div>
+  <h2 class="sec">محصولات دیگر</h2><div class="grid">${rel.map(pCard).join('')}</div>`;
+}
+
+/* ----- سبد و سفارش ----- */
+function cartLines(){
+  return getCart().map(i=>{const p=db.products.find(x=>x.id===i.id);return p?{p,size:i.size||'',qty:Math.min(i.qty,Math.max(p.stock,0)||i.qty)}:null}).filter(Boolean);
+}
+function vCart(){
+  const ls=cartLines();
+  if(!ls.length)return emptyBox('🛒','سبد خرید شما خالی است.','<a class="btn" href="#/catalog">دیدن محصولات</a>');
+  const total=ls.reduce((s,l)=>s+l.p.price*l.qty,0);
+  return `<h2 class="sec">سبد خرید</h2><div class="panel lines">${ls.map(l=>`<div class="ln">${imgTag(l.p,0)}<div class="grow"><b>${esc(l.p.name)}</b>${l.size?`<div style="color:var(--mute)">${esc(l.p.sizeLabel||'اندازه')}: ${esc(l.size)}</div>`:''}<div style="color:var(--mute)">${money(l.p.price)}</div></div><div class="qty"><button data-act="cq" data-id="${l.p.id}" data-sz="${esc(l.size)}" data-d="-1">−</button><span>${fmt(l.qty)}</span><button data-act="cq" data-id="${l.p.id}" data-sz="${esc(l.size)}" data-d="1">+</button></div><b style="min-width:120px;text-align:end">${money(l.p.price*l.qty)}</b><button class="btn alt sm" data-act="cdel" data-id="${l.p.id}" data-sz="${esc(l.size)}">حذف</button></div>`).join('')}
+  <div class="row" style="margin-top:16px"><b style="font-size:20px">مبلغ کل: ${money(total)}</b><a class="btn" href="#/checkout">ادامه و ثبت سفارش</a></div></div>`;
+}
+let checkoutErr=null,checkoutVals={},checkoutToken=uid();
+function vCheckout(){
+  const ls=cartLines();
+  if(!ls.length)return emptyBox('🛒','سبد خرید شما خالی است.','<a class="btn" href="#/catalog">دیدن محصولات</a>');
+  const u=sessUser();let last={};try{last=JSON.parse(localStorage.getItem('zn_last')||'{}')}catch(e){}
+  if(!u)return `<h2 class="sec">ثبت سفارش</h2><div class="steps"><span>۱. سبد خرید</span>›<b>۲. ورود یا ثبت‌نام</b>›<span>۳. اطلاعات سفارش</span>›<span>۴. تأیید مدیر</span></div><div class="panel" style="max-width:560px;margin:24px auto;text-align:center"><div style="font-size:42px">🔐</div><h3 style="color:var(--lapis)">برای ثبت سفارش وارد حساب خود شوید</h3><p style="color:var(--mute)">ثبت‌نام فقط چند ثانیه طول می‌کشد و با آن می‌توانید سفارش‌هایتان را پیگیری کنید. سبد خرید شما حفظ می‌شود.</p><div class="row" style="justify-content:center;gap:10px"><a class="btn" href="#/register">ثبت‌نام</a><a class="btn alt" href="#/login">ورود</a></div></div>`;
+  const v={name:u?.role==='customer'?u.name:(last.name||''),phone:u?.phone||last.phone||'',address:u?.address||last.address||'',note:'',...checkoutVals};
+  const e=checkoutErr;const total=ls.reduce((s,l)=>s+l.p.price*l.qty,0);
+  return `<h2 class="sec">ثبت سفارش</h2><div class="steps"><span>۱. سبد خرید</span>›<span>۲. ورود</span>›<b>۳. اطلاعات و ثبت سفارش</b>›<span>۴. تأیید مدیر</span></div><div class="pd" style="margin-top:0"><form class="panel form" data-form="checkout" novalidate>
+   ${e?.items?`<div class="note" style="background:#f8e1e1;border-color:var(--bad)">${esc(e.items)}</div>`:''}
+   <div class="two"><div><label>نام و نام خانوادگی</label><input name="name" value="${esc(v.name)}" autocomplete="name">${fieldErr(e,'name')}</div><div><label>شماره‌ی موبایل</label><input name="phone" dir="ltr" inputmode="tel" placeholder="09123456789" value="${esc(v.phone)}" ${u?.phone?'readonly':''}>${fieldErr(e,'phone')}</div></div>
+   <div><label>نشانی کامل</label><textarea name="address" rows="3">${esc(v.address)}</textarea>${fieldErr(e,'address')}</div>
+   <div><label>توضیح سفارش (اختیاری؛ مثلاً هدیه است یا اندازه‌ی مچ)</label><textarea name="note" rows="2">${esc(v.note)}</textarea></div>
+   <button class="btn" id="subBtn">ثبت سفارش</button><div style="font-size:12px;color:var(--mute)">پس از ثبت، سفارش شما منتظر تأیید مدیر می‌ماند و نتیجه از همین سایت قابل پیگیری است.</div></form>
+   <div class="panel"><b>خلاصه‌ی سفارش</b>${ls.map(l=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(l.p.name)}${l.size?' ('+esc(l.size)+')':''} × ${fmt(l.qty)}</span><span>${money(l.p.price*l.qty)}</span></div>`).join('')}<div class="row" style="margin-top:12px"><b>مبلغ کل</b><b>${money(total)}</b></div></div></div>`;
+}
+function vDone(code){
+  const o=db.orders.find(x=>x.code===code);
+  if(!o)return emptyBox('🔍','سفارش پیدا نشد.');
+  return `<div class="panel" style="max-width:560px;margin:40px auto;text-align:center"><div style="font-size:48px">🎉</div><h2 style="color:var(--lapis)">سفارش شما ثبت شد</h2><p>کد سفارش شما:</p><div class="price latin" style="letter-spacing:.15em;direction:ltr">${esc(o.code)}</div><p>${stBadge(o.status)}</p><p style="color:var(--mute)">این کد و شماره‌ی موبایلتان را برای پیگیری نگه دارید.</p><div class="row" style="justify-content:center;gap:10px"><button class="btn alt" data-act="copy" data-v="${esc(o.code)}">کپی کد</button><a class="btn" href="#/track">پیگیری سفارش</a></div>${doneAccountBox(o)}</div>`;
+}
+let authNote=false;
+function vAbout(){
+  const n=db.products.length;
+  return `<section class="hero" style="margin:0 -18px;padding-inline:18px"><div class="wrap"><div class="tag latin">ZARNEGAR · EST. AZAR 1405</div><h1>درباره‌ی زرنگار</h1><p>برندی ایرانی که زیورآلات را با الهام از هنر صنایع دستی ایران طراحی می‌کند.</p></div></section>
+  <div class="panel" style="max-width:820px;margin:26px auto;line-height:2.1">
+   <h2 class="sec" style="margin-top:0">داستان ما</h2>
+   <p>زرنگار یک برند ایرانی و اصیل است که در آذر سال ۱۴۰۵ شکل گرفت. نام آن از «زر» و «نگار» می‌آید: طلا و نقش. باور ما این است که یک زیور خوب فقط جواهر نیست، بخشی از هنر و حافظه‌ی فرهنگی ماست.</p>
+   <p>طرح‌های زرنگار اختصاصی‌اند و با الهام از هنر صنایع دستی ایران ساخته می‌شوند. فرم سرو، قطره‌ی شبنم، برگ و بته و خطوط نرم و پیچان نقش‌های سنتی در طراحی‌ها دیده می‌شود. این الهام‌ها در قالبی ساده و امروزی دوباره روایت می‌شوند تا هم برای هر روز مناسب باشند و هم برای مجلس.</p>
+   <h2 class="sec">هویت رنگی ما</h2>
+   <p>نگین آبی سرمه‌ای و قاب طلایی، رنگ‌های اصلی زرنگارند. هر قطعه با ردیفی از نگین‌های سفید همراه می‌شود تا درخشش آبی عمیق‌تر دیده شود.</p>
+   <div class="features"><div class="feat"><b>طرح اختصاصی</b>هر مدل را خود زرنگار طراحی می‌کند و در بازار تکراری نیست.</div><div class="feat"><b>الهام از هنر ایران</b>نقش‌مایه‌های صنایع دستی ایرانی، در قالبی مینیمال و امروزی.</div><div class="feat"><b>سفارش اختصاصی</b>اگر طرحی در ذهن دارید، از دستیار یا پشتیبانی سایت بگویید تا به مدیر ارجاع شود.</div><div class="feat"><b>خرید شفاف</b>قیمت هر قطعه از وزن آن و قیمت روز طلا حساب می‌شود و در صفحه‌ی محصول دیده می‌شود.</div></div>
+   <h2 class="sec">وعده‌های ما</h2>
+   <p>هر سفارش پیش از ارسال توسط مدیر فروشگاه بررسی و تأیید می‌شود و وضعیتش از همین سایت قابل پیگیری است. اگر پرسشی داشتید، دستیار خرید و پشتیبانی سایت پاسخگوی شماست.</p>
+   <div class="row" style="justify-content:center;gap:10px;margin-top:18px"><a class="btn" href="#/catalog">دیدن ${fmt(n)} طرح زرنگار</a><a class="btn alt" href="#/track">پیگیری سفارش</a></div>
+  </div>`;
+}
+function doneAccountBox(o){
+  return '';
+  const has=db.users.some(x=>x.phone===o.phone);
+  if(has)return `<div class="note" style="margin-top:18px;text-align:right">با شماره‌ی ${esc(o.phone)} قبلاً حساب ساخته شده است. برای دیدن همه‌ی سفارش‌هایتان <a href="#/login" style="color:var(--turq-d)"><b>وارد شوید</b></a>.</div>`;
+  return `<div class="panel" style="margin-top:18px;text-align:right;background:var(--card2,#faf6ea)"><b>می‌خواهید سفارش‌هایتان را در حساب خودتان ببینید؟</b><p style="color:var(--mute);margin:6px 0">فقط یک رمز عبور انتخاب کنید. نام کاربری شما همین شماره‌ی موبایل (<span dir="ltr">${esc(o.phone)}</span>) است. این کار اختیاری است.</p><form class="form" data-form="quickreg" novalidate><input type="hidden" name="code" value="${esc(o.code)}"><div><label>رمز عبور (حداقل ۶ نویسه)</label><input name="pw" type="password" dir="ltr" autocomplete="new-password"></div><div class="err" id="ferr"></div><button class="btn">ساخت حساب</button></form></div>`;
+}
+let trackRes=null;const loginFails={};
+function orderView(o){
+  return `<div class="panel" style="margin-top:18px"><div class="row"><b class="latin" style="font-size:20px;direction:ltr">${esc(o.code)}</b>${stBadge(o.status)}</div><p style="color:var(--mute)">ثبت: ${nowStr(o.createdAt)}</p>
+  ${o.items.map(i=>`<div class="row" style="padding:5px 0"><span>${esc(i.name)}${i.size?' ('+esc(i.size)+')':''} × ${fmt(i.qty)}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}<div class="row" style="border-top:1px solid var(--line);padding-top:8px"><b>مبلغ کل</b><b>${money(o.total)}</b></div>
+  <h4 style="margin-bottom:0">روند سفارش</h4><ul class="timeline">${[...o.history].reverse().map(h=>`<li>${esc(h.text)}<div style="font-size:12px;color:var(--mute)">${nowStr(h.t)}</div></li>`).join('')}</ul></div>`;
+}
+function vTrack(){
+  return `<h2 class="sec">پیگیری سفارش</h2><div class="panel" style="max-width:560px"><form class="form" data-form="track"><div><label>کد سفارش</label><input name="code" dir="ltr" placeholder="ZN-AB12CD" autocomplete="off"></div><div><label>شماره‌ی موبایل ثبت‌شده</label><input name="phone" dir="ltr" inputmode="tel" placeholder="09123456789"></div><button class="btn">پیگیری</button></form></div>
+  ${trackRes?(trackRes==='nf'?'<div class="note" style="background:#f8e1e1;border-color:var(--bad)">سفارشی با این کد و شماره‌ی موبایل پیدا نشد. لطفاً دوباره بررسی کنید.</div>':orderView(trackRes)):''}`;
+}
+
+/* ----- حساب کاربری ----- */
+function vLogin(mode){
+  const reg=mode==='register';
+  return `<div class="panel" style="max-width:440px;margin:40px auto">${authNote?'<div class="note" style="margin:0 0 12px">برای ادامه‌ی خرید و ثبت سفارش، ابتدا '+(reg?'ثبت‌نام کنید':'وارد شوید')+'. سبد خرید شما حفظ می‌شود.</div>':''}<h2 style="color:var(--lapis);margin-top:0">${reg?'ثبت‌نام':'ورود'}</h2><form class="form" data-form="${mode}" novalidate>
+  ${reg?'<div><label>نام و نام خانوادگی</label><input name="name"></div><div><label>شماره‌ی موبایل (نام کاربری)</label><input name="phone" dir="ltr" inputmode="tel" placeholder="09123456789"></div><div><label>نشانی کامل</label><textarea name="address" rows="2"></textarea></div>':'<div><label>نام کاربری یا شماره‌ی موبایل</label><input name="user" dir="ltr" autocomplete="username"></div>'}
+  <div><label>رمز عبور ${reg?'(حداقل ۶ نویسه)':''}</label><div class="pwrow"><input name="pw" type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}"><button type="button" class="btn alt sm" data-act="tpw">نمایش</button></div></div><div class="err" id="ferr"></div>
+  <button class="btn">${reg?'ساخت حساب':'ورود'}</button></form><p style="text-align:center">${reg?'حساب دارید؟ <a href="#/login" style="color:var(--turq-d)">ورود</a>':'حساب ندارید؟ <a href="#/register" style="color:var(--turq-d)">ثبت‌نام</a>'}</p></div>`;
+}
+function vAccount(){
+  const u=sessUser();if(!u){location.hash='#/login';return''}
+  const mine=db.orders.filter(o=>o.userId===u.id||(u.phone&&o.phone===u.phone));
+  return `<h2 class="sec">حساب کاربری</h2><div class="panel"><b>${esc(u.name)}</b> <span style="color:var(--mute)" dir="ltr">${esc(u.phone)}</span></div><h2 class="sec">سفارش‌های من</h2>
+  ${mine.length?mine.map(orderView).join(''):emptyBox('📦','هنوز سفارشی ثبت نکرده‌اید.','<a class="btn" href="#/catalog">دیدن محصولات</a>')}`;
+}
+
+/* ----- پنل مدیر ----- */
+const ADMIN_TABS=[['dashboard','داشبورد'],['products','محصولات'],['orders','سفارش‌ها'],['inbox','کانال مدیر'],['runs','ورک‌فلوها و خطاها'],['faq','پایگاه دانش'],['prompts','Promptها'],['tests','آزمون‌ها'],['settings','تنظیمات']];
+let ordFilter='';
+function vAdmin(tab){
+  if(!isAdmin())return `<div class="panel" style="max-width:480px;margin:40px auto"><h3>دسترسی محدود</h3><p>این بخش فقط برای مدیر فروشگاه است.</p><a class="btn" href="#/login">ورود مدیر</a></div>`;
+  reconcileInbox();
+  const unread=db.inbox.filter(m=>!m.handled&&m.buttons).length;
+  const side=`<aside class="side">${ADMIN_TABS.map(([k,l])=>`<a class="${tab===k?'on':''}" href="#/admin/${k}">${l}${k==='inbox'&&unread?`<span class="badge warn">${fmt(unread)}</span>`:''}</a>`).join('')}</aside>`;
+  const body={dashboard:aDash,products:aProducts,orders:aOrders,inbox:aInbox,runs:aRuns,faq:aFaq,prompts:aPrompts,tests:aTests,settings:aSettings}[tab]||aDash;
+  return `${db.meta.sample?'<div class="note">⚠️ محصولات، قیمت‌ها و پرسش‌وپاسخ‌های فعلی <b>داده‌ی نمونه</b> هستند. پیش از تحویل با اطلاعات واقعی جایگزین کنید. <button class="btn sm alt" data-act="dismissSample">متوجه شدم</button></div>':''}<div class="admin">${side}<section>${body()}</section></div>`;
+}
+function aDash(){
+  const sold=o=>['approved','shipped','delivered'].includes(o.status);
+  const sales=db.orders.filter(sold).reduce((s,o)=>s+o.total,0);
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));const a=d.getTime(),b=a+864e5;return{d,v:db.orders.filter(o=>sold(o)&&o.createdAt>=a&&o.createdAt<b).reduce((s,o)=>s+o.total,0)}});
+  const mx=Math.max(1,...days.map(d=>d.v));
+  const low=db.products.filter(p=>p.stock<=2).length;
+  return `<div class="stats"><div class="stat"><b>${fmt(db.orders.length)}</b><span>کل سفارش‌ها</span></div><div class="stat"><b>${money(sales)}</b><span>فروش تأییدشده</span></div><div class="stat"><b>${fmt(db.orders.filter(o=>o.status==='pending').length)}</b><span>سفارش در انتظار تأیید</span></div><div class="stat"><b>${fmt(low)}</b><span>محصول کم‌موجودی</span></div></div>
+  <div class="panel"><b>فروش ۷ روز اخیر</b><div class="bars">${days.map(d=>`<div><i style="height:${Math.round(d.v/mx*100)}%" title="${money(d.v)}"></i>${d.d.toLocaleDateString('fa-IR',{weekday:'short'})}</div>`).join('')}</div></div>
+  <div class="row" style="margin:16px 0"><b>آخرین سفارش‌ها</b><button class="btn sm" data-act="runSummary">اجرای فوری خلاصه‌ی روزانه</button></div>${ordersTable(db.orders.slice(0,5),false)}`;
+}
+function ordersTable(list,actions=true){
+  if(!list.length)return emptyBox('📦','هنوز سفارشی ثبت نشده است.');
+  return `<div class="tblwrap"><table class="tbl"><tr><th>کد</th><th>مشتری</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th>${actions?'<th></th>':''}</tr>${list.map(o=>`<tr><td class="latin" dir="ltr">${esc(o.code)}</td><td>${esc(o.name)}</td><td>${money(o.total)}</td><td>${stBadge(o.status)}</td><td>${nowStr(o.createdAt)}</td>${actions?`<td><button class="btn sm alt" data-act="orderDetail" data-id="${o.code}">جزئیات</button></td>`:''}</tr>`).join('')}</table></div>`;
+}
+function aOrders(){
+  const l=db.orders.filter(o=>!ordFilter||o.status===ordFilter);
+  return `<div class="toolbar" style="margin-top:0"><button class="chip ${!ordFilter?'on':''}" data-act="ofilter" data-v="">همه</button>${Object.keys(ST).map(k=>`<button class="chip ${ordFilter===k?'on':''}" data-act="ofilter" data-v="${k}">${ST[k][0]}</button>`).join('')}</div>${ordersTable(l)}`;
+}
+function aProducts(){
+  return `<div class="panel" style="margin-bottom:14px"><b>قیمت طلا</b><form class="row" data-form="gold" style="gap:8px;margin-top:8px;flex-wrap:wrap" novalidate><input name="g" dir="ltr" inputmode="numeric" value="${goldPrice()}" style="max-width:190px"><span class="muted">تومان برای هر گرم</span><button class="btn sm">اعمال روی همه‌ی محصولات</button></form><div class="muted" style="margin-top:6px">قیمت هر محصول = وزن × قیمت طلا × (۱ + درصد اجرت و سود). محصولی که وزن ندارد تغییر نمی‌کند.</div><div class="err" id="ferr"></div></div>
+  <div class="row" style="margin-bottom:12px"><b>محصولات (${fmt(db.products.length)} از حداکثر ۲۰)</b><button class="btn sm" data-act="pEdit" data-id="" ${db.products.length>=20?'disabled':''}>+ محصول جدید</button></div>
+  <div class="tblwrap"><table class="tbl"><tr><th></th><th>نام</th><th>دسته</th><th>وزن</th><th>قیمت</th><th>موجودی</th><th>متن هوش مصنوعی</th><th></th></tr>${db.products.map(p=>`<tr><td style="width:56px">${imgTag(p,0)}</td><td>${esc(p.name)}</td><td>${p.category}</td><td>${p.weight?faNum(p.weight)+' گرم':'—'}</td><td>${money(p.price)}</td><td>${fmt(p.stock)}</td><td>${{none:'—',pending:'<span class="badge warn">منتظر تأیید</span>',approved:'<span class="badge ok">تأیید شده</span>',rejected:'<span class="badge bad">رد شده</span>'}[p.textStatus||'none']}</td><td style="white-space:nowrap"><button class="btn sm alt" data-act="pEdit" data-id="${p.id}">ویرایش</button> <button class="btn sm gold" data-act="pText" data-id="${p.id}">تولید متن</button> <button class="btn sm bad" data-act="pDel" data-id="${p.id}">حذف</button></td></tr>`).join('')}</table></div>
+  <div class="note">عکس‌ها را در پوشه‌ی <b>images</b> کنار همین فایل بگذارید (مثلاً <span dir="ltr">images/p1-1.jpg</span>) یا از دکمه‌ی آپلود در فرم ویرایش استفاده کنید. ویدئوها: <span dir="ltr">videos/ad.mp4</span> و <span dir="ltr">videos/reels.mp4</span>.</div>`;
+}
+function aInbox(){
+  reconcileInbox();
+  return `<div class="row" style="margin-bottom:10px"><b>کانال مدیر (شبیه‌ساز پیام‌رسان)</b><span style="display:flex;gap:8px"><button class="btn sm alt" data-act="syncNow">به‌روزرسانی</button><button class="btn sm alt" data-act="clearInbox">پاک‌کردن پیام‌های بررسی‌شده</button></span></div>
+  ${db.inbox.length?`<div class="chatlog">${db.inbox.map(m=>`<div class="msg ${m.kind==='error'?'error':m.kind==='warn'?'warn':''} ${m.handled?'done':''}"><div class="t">${nowStr(m.time)}</div>${esc(m.text)}${m.buttons&&!m.handled?`<div class="btns">${m.buttons.map(b=>`<button class="btn sm ${b.cls}" data-act="mact" data-id="${m.id}" data-a="${b.id}">${b.label}</button>`).join('')}</div>`:''}${m.result?`<div class="t" style="margin-top:6px">نتیجه: ${esc(m.result)}</div>`:''}</div>`).join('')}</div>`:emptyBox('💬','پیامی برای مدیر وجود ندارد.')}`;
+}
+function aRuns(){
+  const dur=r=>r.end?((r.end-r.start)/1000).toFixed(1)+' ث':'…';
+  return `<div class="row"><b>خطاهای ثبت‌شده (${fmt(db.errors.length)})</b></div>
+  ${db.errors.length?`<div class="tblwrap"><table class="tbl"><tr><th>زمان</th><th>ورک‌فلو</th><th>مرحله</th><th>پیام</th></tr>${db.errors.slice(0,15).map(e=>`<tr><td>${nowStr(e.time)}</td><td>${esc(e.wf)}</td><td>${esc(e.step)}</td><td>${esc(e.message)}</td></tr>`).join('')}</table></div>`:'<p style="color:var(--mute)">خطایی ثبت نشده است.</p>'}
+  <h3 style="color:var(--lapis)">اجراهای اخیر</h3>${db.runs.length?db.runs.slice(0,40).map(r=>`<details class="run"><summary>${r.status==='ok'?'✅':r.status==='failed'?'❌':'⏳'} <b>${esc(r.wf)}</b> <span style="color:var(--mute)">| ${esc(r.trigger)} | ${nowStr(r.start)} | ${dur(r)}</span></summary><ol>${r.steps.map(s=>`<li>${s.status==='ok'?'✔':'✖'} ${esc(s.label)} ${s.attempts>1?`<span class="badge warn">${fmt(s.attempts)} تلاش</span>`:''} ${s.note?`<span style="color:var(--mute)">(${esc(s.note)})</span>`:''}</li>`).join('')}</ol>${r.error?`<div style="color:var(--bad)">خطا: ${esc(r.error)}</div>`:''}</details>`).join(''):emptyBox('⚙️','هنوز ورک‌فلویی اجرا نشده است.')}`;
+}
+function aFaq(){
+  return `<div class="row" style="margin-bottom:10px"><b>پایگاه دانش پشتیبانی: ${fmt(db.faq.length)} پرسش‌وپاسخ ${db.faq.length>=20?'<span class="badge ok">حداقل ۲۰ ✔</span>':'<span class="badge bad">کمتر از ۲۰</span>'}</b><button class="btn sm" data-act="fEdit" data-id="">+ افزودن</button></div>
+  <div class="tblwrap"><table class="tbl"><tr><th>پرسش</th><th>پاسخ</th><th></th></tr>${db.faq.map(f=>`<tr><td>${esc(f.q)}</td><td>${esc(f.a)}</td><td style="white-space:nowrap"><button class="btn sm alt" data-act="fEdit" data-id="${f.id}">ویرایش</button> <button class="btn sm bad" data-act="fDel" data-id="${f.id}">حذف</button></td></tr>`).join('')}</table></div>`;
+}
+function aPrompts(){
+  return `<p>همه‌ی Promptهای زنده‌ی سامانه که در ورک‌فلوها استفاده می‌شوند، با شماره‌ی نسخه:</p>${Object.entries(PROMPTS).map(([k,p])=>`<div class="panel" style="margin-bottom:12px"><div class="row"><b>${p.title}</b><span class="badge info">نسخه ${p.v}</span></div><div style="color:var(--mute);font-size:13px">${p.io}</div><div class="mono">${esc(p.system)}</div></div>`).join('')}`;
+}
+function aSettings(){
+  const s=db.settings;
+  return `<form class="panel form" data-form="engine" style="margin-bottom:14px"><b>موتور ورک‌فلو</b><div class="note">«n8n»: ورک‌فلوها واقعاً در n8n اجرا می‌شوند (باید n8n روشن و ورک‌فلوها فعال باشند). «داخلی»: همان ورک‌فلوها داخل همین صفحه شبیه‌سازی می‌شوند؛ مناسب نمایش بدون n8n.</div><div class="two"><div><label>موتور</label><select name="engine"><option value="internal" ${s.engine!=='n8n'?'selected':''}>داخلی (شبیه‌سازی در مرورگر)</option><option value="n8n" ${s.engine==='n8n'?'selected':''}>n8n (واقعی)</option></select></div><div><label>نشانی وب‌هوک‌های n8n</label><input name="n8nBase" dir="ltr" value="${esc(s.n8nBase||N8N_BASE)}"></div></div><div class="row" style="justify-content:flex-start;gap:10px"><button class="btn">ذخیره و اتصال</button>${s.engine==='n8n'?`<span class="badge ${n8nOk?'ok':n8nOk===false?'bad':'warn'}">${n8nOk?'متصل':n8nOk===false?'قطع':'در حال بررسی'}</span>`:''}</div></form>
+  <form class="panel form" data-form="settings"><b>هوش مصنوعی</b><div class="note">در «حالت شبیه‌سازی» هیچ مدل زبانی صدا زده نمی‌شود و منطق ساده‌ی محلی کار می‌کند؛ مناسب آزمون بدون اینترنت. برای استفاده از مدل واقعی، ارائه‌دهنده و کلید API را وارد کنید. کلید فقط در همین مرورگر ذخیره می‌شود، پس این نسخه را روی سایت عمومی قرار ندهید.</div>
+  <div class="two"><div><label>ارائه‌دهنده</label><select name="provider">${[['sim','شبیه‌سازی (بدون مدل زبانی)'],['gemini','Google Gemini'],['openai','OpenAI'],['anthropic','Anthropic Claude']].map(([k,l])=>`<option value="${k}" ${s.provider===k?'selected':''}>${l}</option>`).join('')}</select></div><div><label>نام مدل (اختیاری)</label><input name="model" dir="ltr" placeholder="${MODELS[s.provider]||''}" value="${esc(s.model)}"></div></div>
+  <div><label>کلید API</label><input name="apiKey" type="password" dir="ltr" value="${esc(s.apiKey)}" autocomplete="off"></div>
+  <div class="two"><div><label>ساعت ارسال خلاصه‌ی روزانه (مثلاً 21:00)</label><input name="summaryTime" dir="ltr" value="${esc(s.summaryTime)}"></div><div><label>شبیه‌سازی خطای سرویس هوش مصنوعی (برای آزمون Retry)</label><select name="simFail">${[['none','بدون خطا'],['twice','دو بار خطا، بار سوم موفق'],['always','همیشه خطا']].map(([k,l])=>`<option value="${k}" ${s.simFail===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <button class="btn">ذخیره‌ی تنظیمات</button></form>
+  <div class="panel" style="margin-top:14px"><b>پشتیبان‌گیری و داده‌ی نمونه</b><div class="row" style="margin-top:10px;justify-content:flex-start;gap:10px"><button class="btn alt sm" data-act="export">دانلود پشتیبان (JSON)</button><label class="btn alt sm" style="cursor:pointer">بارگذاری پشتیبان<input type="file" accept=".json" id="imp" hidden></label><button class="btn bad sm" data-act="reset">بازگردانی به داده‌ی اولیه</button></div></div>`;
+}
+
+/* ----- آزمون‌های داخلی ----- */
+let testResults=null;
+function aTests(){
+  return `<div class="row"><b>آزمون خودکار ورک‌فلوها</b><button class="btn sm" data-act="runTests" id="tbtn">اجرای همه‌ی آزمون‌ها</button></div><p style="color:var(--mute)">آزمون‌ها روی یک نسخه‌ی موقت از داده اجرا می‌شوند و داده‌ی واقعی شما تغییر نمی‌کند.</p>
+  ${testResults?`<p><b>${fmt(testResults.filter(t=>t.ok).length)}</b> از <b>${fmt(testResults.length)}</b> آزمون موفق بود.</p><div class="tblwrap"><table class="tbl"><tr><th>#</th><th>سناریو</th><th>نتیجه</th><th>توضیح</th></tr>${testResults.map((t,i)=>`<tr><td>${fmt(i+1)}</td><td>${esc(t.name)}</td><td>${t.ok?'<span class="badge ok">موفق</span>':'<span class="badge bad">ناموفق</span>'}</td><td>${esc(t.msg||'')}</td></tr>`).join('')}</table></div>`:''}`;
+}
+const baseOrder=()=>({name:'مریم احمدی',phone:'09121234567',address:'تهران، خیابان ولیعصر، پلاک ۱۰',items:[{id:'p1',qty:1}],token:uid()});
+const TESTS=[
+ ['ثبت سفارش ناقص (بدون موبایل) رد می‌شود و به مدیر اطلاع داده می‌شود',async()=>{const n=db.inbox.length;const r=await wfOrderIntake({...baseOrder(),phone:''});if(r.ok||!r.errors.phone)throw new Error('رد نشد');if(db.inbox.length!==n+1||db.inbox[0].kind!=='warn')throw new Error('اعلان مدیر ثبت نشد');return'خطای فیلد موبایل و اعلان مدیر'}],
+ ['ورودی نامعقول (تعداد منفی/صفر/بیش از موجودی، موبایل نامعتبر) رد می‌شود',async()=>{for(const q of [-1,0,99]){const r=await wfOrderIntake({...baseOrder(),items:[{id:'p1',qty:q}]});if(r.ok)throw new Error('تعداد '+q+' پذیرفته شد')}const r=await wfOrderIntake({...baseOrder(),phone:'123'});if(r.ok)throw new Error('موبایل نامعتبر پذیرفته شد');return'همه رد شدند'}],
+ ['سفارش معتبر ثبت می‌شود: کد یکتا، وضعیت در انتظار، رزرو موجودی، پیام به مدیر با دو دکمه',async()=>{const st=db.products[0].stock;const r=await wfOrderIntake(baseOrder());if(!r.ok)throw new Error('ثبت نشد');if(!/^ZN-[A-Z0-9]{6}$/.test(r.order.code))throw new Error('قالب کد غلط');if(r.order.status!=='pending')throw new Error('وضعیت غلط');if(db.products[0].stock!==st-1)throw new Error('موجودی کم نشد');const m=db.inbox.find(x=>x.kind==='order'&&x.ref===r.order.code);if(!m||m.buttons.length!==2)throw new Error('پیام مدیر ناقص');return'کد '+r.order.code}],
+ ['ارسال تکراری با همان توکن، سفارش دوم نمی‌سازد',async()=>{const b=baseOrder();const a=await wfOrderIntake(b);const n=db.orders.length;const c=await wfOrderIntake(b);if(!c.duplicate||db.orders.length!==n||c.order.code!==a.order.code)throw new Error('سفارش تکراری ساخته شد');return'یک سفارش'}],
+ ['مبلغ سفارش از قیمت ثبت‌شده محاسبه می‌شود نه مقداری که مرورگر بفرستد',async()=>{const r=await wfOrderIntake({...baseOrder(),total:1,items:[{id:'p2',qty:2,price:1,size:db.products[1].sizes[0]}]});if(r.order.total!==2*db.products.find(p=>p.id==='p2').price)throw new Error('مبلغ غلط');return money(r.order.total)}],
+ ['تأیید مدیر: وضعیت تأیید می‌شود و پیام به مشتری می‌رود',async()=>{const r=await wfOrderIntake(baseOrder());await wfOrderDecision(r.order.code,'approve');const o=db.orders.find(x=>x.code===r.order.code);if(o.status!=='approved')throw new Error('وضعیت عوض نشد');if(!db.notifications.some(n=>n.code===o.code))throw new Error('پیام مشتری نیست');return'تأیید شد'}],
+ ['رد مدیر: وضعیت رد می‌شود و موجودی برمی‌گردد',async()=>{const st=db.products[1].stock;const r=await wfOrderIntake({...baseOrder(),items:[{id:'p2',qty:2,size:db.products[1].sizes[0]}]});await wfOrderDecision(r.order.code,'reject');if(db.orders.find(x=>x.code===r.order.code).status!=='rejected')throw new Error('رد نشد');if(db.products[1].stock!==st)throw new Error('موجودی برنگشت');return'موجودی بازگشت'}],
+ ['دسته‌بندی ۵ نوع پیام مشتری درست است',async()=>{const c=[['سفارشم ZN-ABC123 کجاست؟','order_status'],['جنس گردنبند چیه؟','product_question'],['می‌خوام مرجوع کنم','referral'],['از کیفیت ناراضی‌ام شکایت دارم','complaint'],['امروز هوا چطوره','other']];for(const [t,e] of c){const r=await wfSupport(t);if(r.category!==e)throw new Error(`«${t}» → ${r.category}`)}return'۵ از ۵'}],
+ ['پیگیری سفارش فقط با کد و موبایل درست و فقط از داده‌ی ثبت‌شده',async()=>{const r=await wfOrderIntake(baseOrder());const o=r.order;const ok=await wfSupport(`وضعیت سفارش ${o.code} موبایل ${o.phone}`);if(!ok.reply.includes('در انتظار تأیید'))throw new Error('وضعیت درست نیامد');const bad=await wfSupport(`وضعیت سفارش ${o.code} موبایل 09100000000`);if(bad.reply.includes('در انتظار'))throw new Error('با موبایل غلط جواب داد');return'موبایل نادرست جواب نگرفت'}],
+ ['پرسش محصول: پاسخ دقیقاً همان پاسخ ثبت‌شده است',async()=>{const r=await wfSupport('هزینه ارسال چقدره؟');const f=db.faq.find(x=>x.id==='f5');if(r.reply!==f.a)throw new Error('پاسخ متفاوت: '+r.reply);return'پاسخ از پایگاه دانش'}],
+ ['پرسش خارج از داده به مدیر ارجاع می‌شود و مشتری مطلع می‌شود',async()=>{const n=db.tickets.length;const r=await wfSupport('قیمت دلار امروز چنده');if(!r.referred||db.tickets.length!==n+1)throw new Error('ارجاع نشد');if(!db.inbox.some(m=>m.kind==='ticket'))throw new Error('پیام مدیر نیست');return'ارجاع شد'}],
+ ['شکایت و مرجوعی به مدیر ارجاع می‌شود',async()=>{const a=await wfSupport('ناراضی هستم و شکایت دارم');const b=await wfSupport('می‌خواهم گردنبند را برگردانم و مرجوع کنم');if(!a.referred||!b.referred)throw new Error('ارجاع نشد');if(!db.inbox.some(m=>m.kind==='ticket'))throw new Error('پیام مدیر نیست');return'هر دو ارجاع شدند'}],
+ ['محافظ ضدساختگی: عدد خارج از داده رد می‌شود',async()=>{if(numbersSubset('قیمت ۹۹۹ تومان',db.faq.map(f=>f.a).join(' ')))throw new Error('عدد ساختگی پذیرفته شد');if(!numbersSubset('ارسال ظرف ۲ تا ۴ روز',db.faq.map(f=>f.a).join(' ')))throw new Error('عدد درست رد شد');return'درست کار می‌کند'}],
+ ['پایگاه دانش حداقل ۲۰ پرسش‌وپاسخ دارد',async()=>{if(db.faq.length<20)throw new Error('فقط '+db.faq.length);return fmt(db.faq.length)+' مورد'}],
+ ['دستیار خرید: پرسش بی‌ربط رد می‌شود',async()=>{const r=await wfAssistant('نتیجه فوتبال دیشب چی شد');if(r.relevant||r.products.length)throw new Error('پاسخ داد');return'رد شد'}],
+ ['دستیار خرید: فقط محصولات واقعی در بودجه',async()=>{const r=await wfAssistant('یک هدیه زیر ۱۰۰ میلیون تومان می‌خوام');if(!r.products.length)throw new Error('پیشنهادی نداد');if(r.products.some(p=>p.price>100000000||!db.products.includes(p)))throw new Error('خارج از بودجه یا ساختگی');return r.products.map(p=>p.name).join('، ')}],
+ ['تولید متن محصول: ≤۸۰ کلمه، ۵ هشتگ، ارسال به مدیر و ذخیره پس از تأیید',async()=>{const t=await wfProductText('p1');if(countWords(t.description)>80||t.hashtags.length!==5)throw new Error('قالب غلط');const m=db.inbox.find(x=>x.kind==='ptext'&&x.ref==='p1');if(!m)throw new Error('به مدیر نرفت');await wfProductTextDecision('p1','approve');if(db.products[0].textStatus!=='approved'||!db.products[0].aiText)throw new Error('ذخیره نشد');return countWords(t.description)+' کلمه'}],
+ ['خلاصه‌ی روزانه: سه جمله، اعداد درست، ارسال به مدیر',async()=>{await wfOrderIntake(baseOrder());const r=await wfDailySummary('آزمون');const n=r.text.split(/[.!؟?]+/).map(x=>x.trim()).filter(Boolean).length;if(n!==3)throw new Error('جمله‌ها: '+n);if(!numbersSubset(r.text,`${r.s.orders} ${r.s.sales} ${r.s.pending}`))throw new Error('عدد غلط');if(!db.inbox.some(m=>m.kind==='summary'))throw new Error('ارسال نشد');return'۳ جمله'}],
+ ['Retry: با دو خطای موقت، گام در تلاش سوم موفق می‌شود',async()=>{db.settings.simFail='twice';const r=await wfSupport('جنس چیه؟');db.settings.simFail='none';const run=db.runs.find(x=>x.wf==='پشتیبانی مشتری');const s=run.steps.find(s=>s.attempts>1);if(!s||s.attempts!==3||run.status!=='ok')throw new Error('Retry کار نکرد');return'۳ تلاش، موفق'}],
+ ['Error Workflow: با قطعی کامل سرویس، خطا ثبت و به مدیر اعلام می‌شود',async()=>{db.settings.simFail='always';const n=db.errors.length;let failed=false;try{await wfSupport('جنس چیه؟')}catch(e){failed=true}db.settings.simFail='none';if(!failed)throw new Error('خطا نیامد');if(db.errors.length!==n+1)throw new Error('خطا ثبت نشد');if(!db.inbox.some(m=>m.kind==='error'&&m.text.includes('پشتیبانی مشتری')))throw new Error('به مدیر نرفت');return'ثبت و اعلان شد'}]
+];
+async function runTests(){
+  const snap=JSON.stringify(db),cartSnap=localStorage.getItem(CARTKEY);
+  const res=[];TESTING=true;
+  try{
+    for(const [name,fn] of TESTS){
+      db=JSON.parse(snap);curAttempt=1;
+      try{const msg=await fn();res.push({name,ok:true,msg})}catch(e){res.push({name,ok:false,msg:e.message})}
+    }
+  }finally{TESTING=false;db=JSON.parse(snap);if(cartSnap!==null)localStorage.setItem(CARTKEY,cartSnap);save()}
+  return res;
+}
+
+/* ----- چت (دستیار خرید + پشتیبانی) ----- */
+const chat={open:false,greet:false,tab:'assist',log:{assist:[],support:[]},busy:false};
+const EXPERTS=[
+ {n:'آذین',role:'کارشناس فروش',tab:'assist',hair:'#2b1b17',style:'long',bg:['#13296B','#3a5bc0'],cloth:'#F5EFE4'},
+ {n:'شیرین',role:'مشاور طلا و جواهر',tab:'assist',hair:'#5a3418',style:'wavy',bg:['#2f5d50','#58a08b'],cloth:'#D4A63C'},
+ {n:'نسترن',role:'کارشناس پشتیبانی',tab:'support',hair:'#4a2c1d',style:'bob',bg:['#7b2d4a','#c2587e'],cloth:'#1d3a8a'},
+ {n:'یلدا',role:'کارشناس پشتیبانی',tab:'support',hair:'#1a1210',style:'long',bg:['#8a5a1a','#d4a63c'],cloth:'#0E1F4F'}
+];
+const expertBy={};
+function expertFor(tab){
+  if(expertBy[tab])return expertBy[tab];
+  let sv={};try{sv=JSON.parse(sessionStorage.getItem('zn_ex')||'{}')}catch(e){}
+  let ex=EXPERTS.find(x=>x.n===sv[tab]&&x.tab===tab);
+  if(!ex){const pool=EXPERTS.filter(x=>x.tab===tab);ex=pool[Math.floor(Math.random()*pool.length)];sv[tab]=ex.n;try{sessionStorage.setItem('zn_ex',JSON.stringify(sv))}catch(e){}}
+  return expertBy[tab]=ex;
+}
+function expAvatar(e,sz=40){
+  const id='av'+EXPERTS.indexOf(e),sk='#f0c7a3',sk2='#e2b18a';
+  const back=e.style==='long'?'<path d="M14 40 Q11 11 32 9 Q53 11 50 40 L51 58 Q32 51 13 58Z"/>':e.style==='bob'?'<path d="M16 39 Q13 11 32 9 Q51 11 48 39 Q48 46 43 47 L21 47 Q16 46 16 39Z"/>':'<path d="M12 46 Q8 13 32 8 Q56 13 52 46 Q51 56 45 56 L19 56 Q13 56 12 46Z"/>';
+  return `<svg class="avs" width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${e.bg[0]}"/><stop offset="1" stop-color="${e.bg[1]}"/></linearGradient><clipPath id="${id}c"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="64" height="64" fill="url(#${id})"/><g fill="${e.hair}">${back}</g><path d="M8 66 Q10 49 32 47 Q54 49 56 66Z" fill="${e.cloth}"/><rect x="28" y="40" width="8" height="9" rx="3" fill="${sk2}"/><ellipse cx="32" cy="30" rx="11" ry="13" fill="${sk}"/><path d="M20.5 28 Q23 13 33 14.5 Q43 15 43.5 28 Q36 20.5 20.5 28Z" fill="${e.hair}"/><circle cx="28" cy="31.5" r="1.3" fill="#3a2a22"/><circle cx="36" cy="31.5" r="1.3" fill="#3a2a22"/><path d="M29 37.5 Q32 40 35 37.5" stroke="#b05b5b" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="25" cy="35" r="2" fill="#f0a08a" opacity=".35"/><circle cx="39" cy="35" r="2" fill="#f0a08a" opacity=".35"/><circle cx="21" cy="34" r="1.4" fill="#D4A63C"/><circle cx="43" cy="34" r="1.4" fill="#D4A63C"/><path d="M25 50.5 Q32 55 39 50.5" stroke="#D4A63C" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></svg>`;
+}
+function expGreeting(tab){
+  const e=expertFor(tab);
+  return tab==='assist'
+   ?`سلام! من ${e.n} هستم، ${e.role} زرنگار. بگویید برای چه کسی و با چه بودجه‌ای دنبال زیور می‌گردید تا چند طرح پیشنهاد بدهم.`
+   :`سلام! من ${e.n} هستم، ${e.role} زرنگار. درباره‌ی محصول، ارسال یا پرداخت بپرسید. برای پیگیری سفارش، کد سفارش و موبایل را بنویسید.`;
+}
+function drawChat(){
+  const ex=expertFor(chat.tab),ex0=expertFor('assist');
+  $('#chatfab').innerHTML=`<button data-act="toggleChat" aria-label="${chat.open?'بستن گفتگو':'گفتگو با کارشناس'}" class="${chat.open?'x':''}">${chat.open?'✕':expAvatar(ex0,58)}${chat.open?'':'<i class="dot"></i>'}</button>`;
+  const gr=$('#chatgreet');
+  if(gr){
+    if(chat.greet&&!chat.open){
+      gr.innerHTML=`<div class="gcard"><button class="gx" data-act="closeGreet" aria-label="بستن">✕</button><div class="gtop">${expAvatar(ex0,46)}<div><b>${esc(ex0.n)}</b><small>${esc(ex0.role)} زرنگار</small></div></div><p>سلام! 👋 من ${esc(ex0.n)} هستم. چه کمکی از من برمی‌آید؟</p><div class="gb2"><button class="btn sm" data-act="toggleChat">شروع گفتگو</button><button class="btn sm alt" data-act="closeGreet">بعداً</button></div></div>`;
+    }else gr.innerHTML='';
+  }
+  const b=$('#chatbox');b.className=chat.open?'on':'';
+  if(!chat.open){b.innerHTML='';return}
+  const lg=chat.log[chat.tab];
+  if(!lg.length)lg.push({r:'a',t:expGreeting(chat.tab)});
+  const av=expAvatar(ex,30);
+  b.innerHTML=`<div class="hd"><span class="hav">${expAvatar(ex,44)}<i class="dot"></i></span><div class="who"><b>${esc(ex.n)}</b><small>${esc(ex.role)} · آنلاین</small></div><button class="cx" data-act="toggleChat" aria-label="بستن گفتگو">✕</button></div>
+   <div class="tabs"><button class="${chat.tab==='assist'?'on':''}" data-act="ctab" data-v="assist">کارشناس فروش</button><button class="${chat.tab==='support'?'on':''}" data-act="ctab" data-v="support">کارشناس پشتیبانی</button></div>
+   <div class="log" id="clog">${lg.map(m=>`<div class="m ${m.r}">${m.r!=='u'?`<span class="mav">${av}</span>`:''}<div class="b ${m.r}">${esc(m.t)}${(m.products||[]).map(p=>`<a class="mini" href="#/product/${p.id}">${imgTag(p,0)}<div><b>${esc(p.name)}</b><div>${money(p.price)}</div></div></a>`).join('')}</div></div>`).join('')}${chat.busy?`<div class="m a"><span class="mav">${av}</span><div class="b a typ">${esc(ex.n)} در حال نوشتن…</div></div>`:''}</div>
+   <form data-form="chat"><input name="m" placeholder="پیام خود را بنویسید…" autocomplete="off" ${chat.busy?'disabled':''}><button class="btn sm" ${chat.busy?'disabled':''}>ارسال</button></form>`;
+  const l=$('#clog');if(l)l.scrollTop=l.scrollHeight;
+}
+async function sendChat(text){
+  const tab=chat.tab,lg=chat.log[tab];
+  lg.push({r:'u',t:text});chat.busy=true;drawChat();
+  try{
+    if(tab==='assist'){const r=await wfAssistant(text);lg.push({r:'a',t:r.reply,products:r.products})}
+    else{const r=await wfSupport(text);lg.push({r:'a',t:r.reply})}
+  }catch(e){lg.push({r:'e',t:'متأسفانه سرویس هوش مصنوعی الان پاسخ نمی‌دهد. لطفاً چند دقیقه‌ی دیگر دوباره تلاش کنید یا از طریق بخش پیگیری سفارش اقدام کنید.'})}
+  chat.busy=false;drawChat();
+}
+
+/* ----- فرم محصول و پرسش‌وپاسخ ----- */
+function productForm(id){
+  const p=db.products.find(x=>x.id===id)||{name:'',category:'گردنبند',price:'',stock:'',material:'',stone:'',desc:'',images:['','',''],video:''};
+  openModal(`<h3>${id?'ویرایش محصول':'محصول جدید'}</h3><form class="form" data-form="product" data-id="${id||''}" novalidate>
+  <div><label>نام محصول</label><input name="name" value="${esc(p.name)}"></div>
+  <div class="two"><div><label>دسته</label><select name="category">${CATS_P.map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div><label>قیمت (تومان)</label><input name="price" dir="ltr" inputmode="numeric" value="${esc(p.price)}" placeholder="خالی = محاسبه از وزن"></div></div>
+  <div class="two"><div><label>وزن (گرم)</label><input name="weight" dir="ltr" inputmode="decimal" value="${esc(p.weight||'')}"></div><div><label>اجرت و سود (٪)</label><input name="margin" dir="ltr" inputmode="decimal" value="${esc(p.margin??20)}"></div></div>
+  <div class="two"><div><label>موجودی</label><input name="stock" dir="ltr" inputmode="numeric" value="${esc(p.stock)}"></div><div><label>جنس</label><input name="material" value="${esc(p.material)}"></div></div>
+  <div><label>نگین</label><input name="stone" value="${esc(p.stone)}"></div>
+  <div><label>توضیح کوتاه</label><textarea name="desc" rows="3">${esc(p.desc)}</textarea></div>
+  <div><label>مسیر یا آپلود تصاویر (۳ عکس)</label>${[0,1,2].map(i=>`<div class="row" style="gap:8px;margin-bottom:6px;flex-wrap:nowrap"><input name="img${i}" dir="ltr" placeholder="images/p-${i+1}.jpg" value="${esc((p.images[i]||'').startsWith('data:')?'(آپلود شده)':p.images[i]||'')}" data-keep="${(p.images[i]||'').startsWith('data:')?'1':''}"><label class="btn alt sm" style="cursor:pointer;white-space:nowrap">آپلود<input type="file" accept="image/*" hidden data-up="${i}"></label></div>`).join('')}<input type="hidden" name="img0d" value="${(p.images[0]||'').startsWith('data:')?esc(p.images[0]):''}"><input type="hidden" name="img1d" value="${(p.images[1]||'').startsWith('data:')?esc(p.images[1]):''}"><input type="hidden" name="img2d" value="${(p.images[2]||'').startsWith('data:')?esc(p.images[2]):''}"></div>
+  <div><label>مسیر ویدئو (اختیاری)</label><input name="video" dir="ltr" placeholder="videos/p1.mp4" value="${esc(p.video||'')}"></div>
+  <div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره</button><button type="button" class="btn alt" data-act="closeModal">بستن</button></div></form>`);
+}
+function faqForm(id){
+  const f=db.faq.find(x=>x.id===id)||{q:'',a:'',kw:''};
+  openModal(`<h3>${id?'ویرایش':'افزودن'} پرسش‌وپاسخ</h3><form class="form" data-form="faq" data-id="${id||''}"><div><label>پرسش</label><input name="q" value="${esc(f.q)}"></div><div><label>پاسخ</label><textarea name="a" rows="3">${esc(f.a)}</textarea></div><div><label>کلمات کلیدی (برای جست‌وجوی محلی)</label><input name="kw" value="${esc(f.kw)}"></div><div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره</button><button type="button" class="btn alt" data-act="closeModal">بستن</button></div></form>`);
+}
+function resizeImg(file){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)});
+}
+
+/* =====================================================================
+   رویدادها
+   ===================================================================== */
+const ACT={
+  burger(){$('#nav').classList.toggle('on')},
+  closeModal(){closeModal()},
+  closeModalBg(el,e){if(e.target===el)closeModal()},
+  logout(){localStorage.removeItem(SESSKEY);location.hash='#/';render()},
+  cat(el){F.cat=el.dataset.v;render()},
+  clearF(){F={q:'',cat:'',sort:'new'};render()},
+  gimg(el){const p=db.products.find(x=>x.id===el.dataset.id);$('#gmain').innerHTML=imgTag(p,+el.dataset.i);$$('.thumbs button').forEach(b=>b.classList.remove('on'));el.classList.add('on')},
+  gvid(el){const p=db.products.find(x=>x.id===el.dataset.id);$('#gmain').innerHTML=`<video controls autoplay playsinline src="${esc(p.video)}" onerror="this.outerHTML='<div class=empty>ویدئو هنوز اضافه نشده است.</div>'"></video>`},
+  qm(){const v=$('#qv');v.textContent=fmt(Math.max(1,+toEn(v.textContent)-1))},
+  qp(el){const v=$('#qv');v.textContent=fmt(Math.min(+el.dataset.max,+toEn(v.textContent)+1))},
+  add(el){
+    const p=db.products.find(x=>x.id===el.dataset.id),q=+toEn($('#qv')?.textContent||'1');
+    const size=p.sizes?.length?($('#szv')?.value||''):'';
+    if(p.sizes?.length&&!size)return toast('لطفاً '+(p.sizeLabel||'اندازه')+' را انتخاب کنید.','bad');
+    const c=getCart(),ex=c.find(i=>i.id===p.id&&(i.size||'')===size),tot=c.filter(i=>i.id===p.id).reduce((a,i)=>a+i.qty,0)+q,n=(ex?.qty||0)+q;
+    if(tot>Math.min(10,p.stock)||n>10)return toast('بیش از موجودی یا حداکثر تعداد مجاز (۱۰) است.','bad');
+    if(ex)ex.qty=n;else c.push({id:p.id,qty:q,size});setCart(c);toast('به سبد خرید اضافه شد ✓');
+  },
+  cq(el){const c=getCart(),sz=el.dataset.sz||'',i=c.find(x=>x.id===el.dataset.id&&(x.size||'')===sz),p=db.products.find(x=>x.id===el.dataset.id);const n=i.qty+ +el.dataset.d,tot=c.filter(x=>x.id===p.id).reduce((a,x)=>a+x.qty,0)+ +el.dataset.d;if(n<1||tot>Math.min(10,p.stock))return toast('تعداد مجاز نیست.','bad');i.qty=n;setCart(c);render()},
+  cdel(el){const sz=el.dataset.sz||'';setCart(getCart().filter(i=>!(i.id===el.dataset.id&&(i.size||'')===sz)));render()},
+  copy(el){navigator.clipboard?.writeText(el.dataset.v);toast('کپی شد')},
+  tpw(el){const i=el.parentElement.querySelector('input');if(!i)return;const show=i.type==='password';i.type=show?'text':'password';el.textContent=show?'پنهان':'نمایش'},
+  openChat(){chat.open=true;chat.tab='assist';drawChat()},
+  toggleChat(){chat.open=!chat.open;chat.greet=false;drawChat();if(chat.open)setTimeout(()=>$('#chatbox input[name=m]')?.focus(),50)},
+  closeGreet(){chat.greet=false;drawChat()},
+  ctab(el){chat.tab=el.dataset.v;drawChat()},
+  dismissSample(){db.meta.sample=false;save();render()},
+  runSummary(){wfDailySummary('اجرای دستی مدیر').then(()=>{toast('خلاصه به کانال مدیر رفت');render()}).catch(e=>{toast('خطا: '+e.message,'bad');render()})},
+  ofilter(el){ordFilter=el.dataset.v;render()},
+  orderDetail(el){
+    const o=db.orders.find(x=>x.code===el.dataset.id);
+    openModal(`<h3>سفارش ${esc(o.code)}</h3><p>${esc(o.name)} | <span dir="ltr">${esc(o.phone)}</span><br>${esc(o.address)}${o.note?'<br>توضیح: '+esc(o.note):''}</p>${orderView(o)}<div class="form"><label>تغییر وضعیت</label><select id="stSel">${Object.keys(ST).map(k=>`<option value="${k}" ${o.status===k?'selected':''}>${ST[k][0]}</option>`).join('')}</select><div class="row"><button class="btn" data-act="setStatus" data-id="${o.code}">ثبت وضعیت و اطلاع به مشتری</button><button class="btn alt" data-act="closeModal">بستن</button></div></div>`);
+  },
+  setStatus(el){
+    const o=db.orders.find(x=>x.code===el.dataset.id),s=$('#stSel').value;if(s===o.status)return closeModal();
+    if(o.status==='pending'&&s==='rejected')o.items.forEach(l=>{const p=db.products.find(p=>p.id===l.id);if(p)p.stock+=l.qty});
+    if(useN8n()){closeModal();n8nWrite({op:'setOrderStatus',code:o.code,status:s});toast('وضعیت در n8n ثبت شد');return}
+    o.status=s;notifyCustomer(o,`وضعیت سفارش ${o.code}: ${ST[s][0]}`);closeModal();toast('وضعیت به‌روز شد');render();
+  },
+  mact(el){managerAction(el.dataset.id,el.dataset.a)},
+  clearInbox(){db.inbox=db.inbox.filter(m=>!m.handled&&m.kind!=='summary'&&m.kind!=='error'&&m.kind!=='ticket'&&m.kind!=='warn'||m.buttons&&!m.handled);save();render()},
+  catgo(el){F.cat=el.dataset.v||'';location.hash='#/catalog'},
+  pEdit(el){productForm(el.dataset.id)},
+  async pDel(el){if(await confirmBox('این محصول حذف شود؟ این کار قابل بازگشت نیست.')){db.products=db.products.filter(p=>p.id!==el.dataset.id);save();render();n8nWrite({op:'deleteProduct',id:el.dataset.id})}},
+  syncNow(){if(!useN8n()){toast('موتور روی n8n نیست');return}toast('در حال به‌روزرسانی…');syncN8n(true).then(()=>{toast('به‌روز شد ✔');render()})},
+  pText(el){el.disabled=true;toast('در حال تولید متن…');wfProductText(el.dataset.id).then(()=>{toast('متن به کانال مدیر رفت؛ آنجا تأیید کنید.');render()}).catch(e=>{toast('خطا: '+e.message,'bad');render()})},
+  fEdit(el){faqForm(el.dataset.id)},
+  async fDel(el){if(await confirmBox('این پرسش‌وپاسخ حذف شود؟')){db.faq=db.faq.filter(f=>f.id!==el.dataset.id);save();render();n8nWrite({op:'setFaq',faq:db.faq})}},
+  async runTests(el){el.disabled=true;el.textContent='در حال اجرا…';testResults=await runTests();render()},
+  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='zarnegar-backup.json';a.click()},
+  async reset(){if(await confirmBox('همه‌ی داده‌ها (سفارش‌ها، محصولات، کاربران) به حالت اولیه برمی‌گردد. ادامه می‌دهید؟')){db=seed();save();localStorage.removeItem(CARTKEY);localStorage.removeItem(SESSKEY);toast('بازگردانی شد');location.hash='#/';render()}}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&ACT[t.dataset.act]){ACT[t.dataset.act](t,e)}});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){F.q=e.target.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{const l=$('#plist');if(l)l.innerHTML=plistHtml()},200)}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='sort'){F.sort=t.value;render()}
+  if(t.dataset?.up!==undefined&&t.files[0]){
+    try{const d=await resizeImg(t.files[0]);const f=t.closest('form'),i=t.dataset.up;f.elements['img'+i+'d'].value=d;f.elements['img'+i].value='(آپلود شده)';toast('تصویر آماده شد')}catch(er){toast('تصویر خوانده نشد','bad')}
+  }
+  if(t.id==='imp'&&t.files[0]){
+    try{const j=JSON.parse(await t.files[0].text());if(!j.products||!j.orders)throw 0;db=j;save();toast('پشتیبان بارگذاری شد');render()}catch(er){toast('فایل پشتیبان معتبر نیست','bad')}
+  }
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
+  const kind=f.dataset.form,D=Object.fromEntries(new FormData(f));
+  const err=m=>{const x=$('#ferr');if(x)x.textContent=m;else toast(m,'bad')};
+  if(kind==='checkout'){
+    if(!sessUser()){toast('برای ثبت سفارش ابتدا وارد شوید','bad');location.hash='#/login';return}
+    const D2={...D};D2.phone=toEn(D2.phone||'').replace(/[\s-]/g,'');
+    checkoutVals=D2;
+    const btn=$('#subBtn');btn.disabled=true;btn.textContent='در حال ثبت سفارش…';
+    try{
+      const r=await wfOrderIntake({...D2,items:getCart(),token:checkoutToken,userId:sessUser()?.id||''});
+      if(!r.ok){checkoutErr=r.errors;render();toast('لطفاً خطاهای فرم را اصلاح کنید','bad');return}
+      try{localStorage.setItem('zn_last',JSON.stringify({name:D2.name,phone:D2.phone,address:D2.address}))}catch(e){}
+      checkoutErr=null;checkoutVals={};checkoutToken=uid();setCart([]);location.hash='#/done/'+r.order.code;
+    }catch(er){btn.disabled=false;btn.textContent='ثبت سفارش';toast('ثبت سفارش انجام نشد؛ لطفاً دوباره تلاش کنید. ('+er.message+')','bad')}
+  }
+  else if(kind==='track'){
+    const code=toEn(D.code).trim().toUpperCase(),ph=toEn(D.phone).replace(/[\s-]/g,'');
+    trackRes=db.orders.find(o=>o.code===code&&o.phone===ph)||'nf';render();
+  }
+  else if(kind==='login'){
+    const key=toEn(D.user||'').replace(/[\s-]/g,'').toLowerCase();
+    if(!key)return err('نام کاربری یا شماره‌ی موبایل را وارد کنید.');
+    if(!D.pw)return err('رمز عبور را وارد کنید.');
+    const cand=db.users.find(x=>x.username.toLowerCase()===key||x.phone===key);
+    if(!cand)return err('حسابی با این مشخصات پیدا نشد. اگر قبلاً سفارش داده‌اید، از «ثبت‌نام» با همان شماره حساب بسازید.');
+    const fk=(loginFails[key]=loginFails[key]||{n:0,t:0});
+    if(fk.n>=5&&Date.now()-fk.t<30000)return err('تلاش‌های ناموفق زیاد بود؛ ۳۰ ثانیه صبر کنید.');
+    if(cand.pw!==hashPw(D.pw)){fk.n++;fk.t=Date.now();return err('رمز عبور درست نیست.')}
+    loginFails[key]=null;const u=cand;
+    localStorage.setItem(SESSKEY,u.id);location.hash=u.role==='manager'?'#/admin/dashboard':(getCart().length?'#/checkout':'#/account');render();
+  }
+  else if(kind==='quickreg'){
+    const o=db.orders.find(x=>x.code===D.code);
+    if(!o)return err('سفارش پیدا نشد.');
+    if(String(D.pw||'').length<6)return err('رمز عبور باید حداقل ۶ نویسه باشد.');
+    if(db.users.some(x=>x.phone===o.phone))return err('این شماره قبلاً ثبت‌نام کرده است.');
+    const u={id:'u_'+uid(),name:o.name,username:o.phone,phone:o.phone,pw:hashPw(D.pw),role:'customer'};db.users.push(u);save();localStorage.setItem(SESSKEY,u.id);toast('حساب شما ساخته شد');location.hash='#/account';render();
+  }
+  else if(kind==='register'){
+    const ph=toEn(D.phone).replace(/[\s-]/g,'');
+    if(D.name.trim().length<3)return err('نام را کامل وارد کنید.');
+    if(!/^09\d{9}$/.test(ph))return err('شماره‌ی موبایل معتبر نیست.');
+    if((D.address||'').trim().length<10)return err('نشانی کامل خود را بنویسید (حداقل ۱۰ نویسه).');
+    if(D.pw.length<6)return err('رمز عبور باید حداقل ۶ نویسه باشد.');
+    if(db.users.some(x=>x.phone===ph))return err('این شماره قبلاً ثبت‌نام کرده است؛ وارد شوید.');
+    const u={id:'u_'+uid(),name:D.name.trim(),username:ph,phone:ph,address:D.address.trim(),pw:hashPw(D.pw),role:'customer'};db.users.push(u);save();localStorage.setItem(SESSKEY,u.id);location.hash=getCart().length?'#/checkout':'#/account';render();
+  }
+  else if(kind==='chat'){const m=D.m.trim();if(!m||chat.busy)return;f.reset();sendChat(m)}
+  else if(kind==='settings'){Object.assign(db.settings,{provider:D.provider,model:D.model.trim(),apiKey:D.apiKey.trim(),summaryTime:D.summaryTime.trim()||'21:00',simFail:D.simFail});save();toast('ذخیره شد');
+    if(useN8n())fetch((db.settings.mockUrl||'http://127.0.0.1:5690')+'/control?mode='+D.simFail).then(()=>toast('حالت خطای شبیه‌ساز مدل زبانی تنظیم شد')).catch(()=>toast('سرور شبیه‌ساز مدل زبانی (mock-llm) روشن نیست','bad'));
+    render()}
+  else if(kind==='engine'){
+    const eng=D.engine,base=D.n8nBase.trim()||N8N_BASE;Object.assign(db.settings,{engine:eng,n8nBase:base});save();lastSig='';n8nOk=null;
+    if(eng==='n8n'){toast('در حال اتصال به n8n…');syncN8n(true).then(()=>{toast(n8nOk?'به n8n وصل شد ✔':'اتصال برقرار نشد','')});}
+    else toast('حالت داخلی فعال شد');render()}
+  else if(kind==='faq'){
+    if(D.q.trim().length<4||D.a.trim().length<4)return err('پرسش و پاسخ را کامل بنویسید.');
+    const id=f.dataset.id;if(id){Object.assign(db.faq.find(x=>x.id===id),{q:D.q.trim(),a:D.a.trim(),kw:D.kw.trim()})}else db.faq.push({id:'f'+uid(),q:D.q.trim(),a:D.a.trim(),kw:D.kw.trim()});
+    save();closeModal();render();n8nWrite({op:'setFaq',faq:db.faq});
+  }
+  else if(kind==='gold'){
+    const g=+toEn(D.g).replace(/[,٬]/g,'');
+    if(!Number.isFinite(g)||g<100000)return err('قیمت طلا را به تومان و برای هر گرم وارد کنید.');
+    db.settings.goldPrice=g;db.products.forEach(p=>{if(p.weight>0)p.price=calcPrice(p.weight,p.margin??20,g)});
+    save();render();toast('قیمت همه‌ی محصولات با طلای گرمی '+money(g)+' به‌روز شد','ok');n8nWrite({op:'setProducts',products:db.products,force:true});
+  }
+  else if(kind==='product'){
+    const weight=D.weight&&D.weight.trim()?+toEn(D.weight).replace(/[٫,]/g,'.'):0,margin=D.margin&&D.margin.trim()?+toEn(D.margin).replace(/[٫,]/g,'.'):20;
+    if(!Number.isFinite(weight)||weight<0)return err('وزن باید عدد مثبت (گرم) باشد.');
+    if(!Number.isFinite(margin)||margin<0||margin>200)return err('درصد اجرت و سود باید بین ۰ تا ۲۰۰ باشد.');
+    let price=D.price&&D.price.trim()?+toEn(D.price).replace(/[,٬]/g,''):(weight>0?calcPrice(weight,margin):NaN),stock=+toEn(D.stock).replace(/[,٬]/g,'');
+    if(D.name.trim().length<2)return err('نام محصول را وارد کنید.');
+    if(!Number.isFinite(price)||price<=0)return err('قیمت باید عددی بزرگ‌تر از صفر باشد.');
+    if(!Number.isInteger(stock)||stock<0)return err('موجودی باید عدد صحیح و حداقل صفر باشد.');
+    const id=f.dataset.id,old=db.products.find(x=>x.id===id);
+    const images=[0,1,2].map(i=>D['img'+i+'d']||((D['img'+i]||'').trim()==='(آپلود شده)'?'':(D['img'+i]||'').trim()));
+    const data={name:D.name.trim(),category:D.category,price,weight,margin,stock,material:D.material.trim(),stone:D.stone.trim(),desc:D.desc.trim(),images,video:D.video.trim()};
+    if(old)Object.assign(old,data);else{if(db.products.length>=20)return err('حداکثر ۲۰ محصول مجاز است.');db.products.push({id:'p'+uid(),created:Date.now(),textStatus:'none',...data})}
+    save();closeModal();render();n8nWrite({op:'upsertProduct',product:old||db.products[db.products.length-1]});
+  }
+});
+window.addEventListener('hashchange',render);
+window.addEventListener('storage',e=>{if(e.key===KEY){try{db=JSON.parse(e.newValue);render()}catch(er){}}});
+
+function after(r){/* نقطه‌ی توسعه */}
+
+
+/* =====================================================================
+   اتصال به n8n (موتور واقعی ورک‌فلو)
+   در حالت «n8n»، همه‌ی ورک‌فلوها در n8n اجرا می‌شوند و سفارش‌ها، موجودی، پیام‌های مدیر و خطاها
+   در ذخیره‌گاه n8n نگه‌داری می‌شوند؛ این صفحه فقط وب‌هوک‌ها را صدا می‌زند و وضعیت را می‌خواند.
+   ===================================================================== */
+const N8N_BASE='https://fdarfgu.app.n8n.cloud/webhook/';
+const useN8n=()=>!TESTING&&db.settings.engine==='n8n';
+let n8nOk=null,lastSync=0,syncing=null,lastSig='';
+async function n8nCall(path,body,opt={}){
+  const base=(db.settings.n8nBase||N8N_BASE).replace(/\/?$/,'/');
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),opt.timeout||90000);
+  try{
+    const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:ctl.signal});
+    const txt=await res.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+    if(!res.ok)throw new Error('خطای n8n ('+res.status+')');
+    if(j===null)throw new Error('ورک‌فلو در n8n با خطا متوقف شد؛ جزئیات در «کانال مدیر» و «ورک‌فلوها و خطاها» ثبت شد');
+    n8nOk=true;return j;
+  }catch(e){
+    if(e.name==='AbortError')throw new Error('n8n دیر پاسخ داد');
+    if(e instanceof TypeError){n8nOk=false;throw new Error('اتصال به n8n برقرار نشد (آیا n8n روشن است؟)')}
+    throw e;
+  }finally{clearTimeout(to)}
+}
+async function pushCatalog(force){
+  await n8nCall('zn-db',{op:'setProducts',products:db.products,force:!!force},{timeout:20000});
+  await n8nCall('zn-db',{op:'setFaq',faq:db.faq},{timeout:20000});
+}
+const LIVE_ROUTES=['admin','track','account','done','catalog','product',''];
+function syncN8n(force){
+  if(!useN8n())return Promise.resolve();
+  if(syncing)return syncing;
+  if(!force&&Date.now()-lastSync<1500)return Promise.resolve();
+  syncing=(async()=>{
+    try{
+      let r=await n8nCall('zn-db',{op:'state'},{timeout:15000});
+      if(!r.products.length||!r.faq.length){await pushCatalog(!r.products.length);r=await n8nCall('zn-db',{op:'state'},{timeout:15000})}
+      if(db.settings.n8nPushed!==SEED_VER){
+        const names=seed().products.map(p=>p.name);
+        if(!seed().products.every(sp=>{const rp=r.products.find(p=>p.id===sp.id);return rp&&rp.name===sp.name&&JSON.stringify(rp.sizes||[])===JSON.stringify(sp.sizes||[])&&rp.price===sp.price&&rp.weight===sp.weight})){db.products=db.products.map(p=>{const o=r.products.find(x=>x.id===p.id);return o?{...p,stock:o.stock,draftText:o.draftText,aiText:o.aiText,textStatus:o.textStatus||'none'}:p});await pushCatalog(true);r=await n8nCall('zn-db',{op:'state'},{timeout:15000})}
+        db.settings.n8nPushed=SEED_VER;save();
+      }
+      const sig=JSON.stringify([r.products,r.orders,r.inbox,r.errors,r.tickets,r.summaries]);
+      db.products=r.products;db.orders=r.orders;db.inbox=r.inbox;db.errors=r.errors;db.tickets=r.tickets;db.summaries=r.summaries;db.notifications=r.notifications;if(r.faq.length)db.faq=r.faq;
+      lastSync=Date.now();reconcileInbox();save();
+      if(sig!==lastSig){
+        const first=lastSig==='';lastSig=sig;
+        const route=(location.hash||'#/').slice(2).split('/')[0],sub=(location.hash||'').split('/')[2];
+        if(!first&&LIVE_ROUTES.includes(route)&&!(route==='admin'&&sub==='settings')&&!$('#modalRoot')?.innerHTML)render();
+        else if(first)render();
+      }
+    }catch(e){if(n8nOk!==false){n8nOk=false;if(!$('#toast')?.classList.contains('on'))toast(e.message,'bad')}}
+    finally{syncing=null}
+  })();
+  return syncing;
+}
+async function runRemote(name,trigger,fn){
+  const run={id:uid(),wf:name,trigger,start:Date.now(),status:'running',engine:'n8n',
+    steps:[{label:'اجرای کامل ورک‌فلو در n8n (جزئیات هر گام: n8n ← Executions)',status:'running',attempts:1,ms:0,note:''}]};
+  db.runs.unshift(run);if(db.runs.length>150)db.runs.length=150;
+  try{const out=await fn();run.status='ok';run.steps[0].status='ok';return out}
+  catch(e){run.status='failed';run.steps[0].status='failed';run.steps[0].note=e.message;run.error=e.message;throw e}
+  finally{run.end=Date.now();run.steps[0].ms=run.end-run.start;save();await syncN8n(true)}
+}
+const _int={wfOrderIntake,wfSupport,wfAssistant,wfProductText,wfDailySummary,tickScheduler,managerAction};
+wfOrderIntake=function(payload){
+  if(!useN8n())return _int.wfOrderIntake(payload);
+  return runRemote('ثبت و تأیید سفارش','فرم ثبت سفارش فروشگاه',async()=>{
+    const r=await n8nCall('zn-order',payload);
+    if(typeof r.ok!=='boolean')throw new Error('پاسخ نامعتبر از n8n');
+    return r;
+  });
+};
+wfSupport=function(text){
+  if(!useN8n())return _int.wfSupport(text);
+  return runRemote('پشتیبانی مشتری','پیام مشتری در چت',async()=>{
+    const r=await n8nCall('zn-support',{text});if(!r.reply)throw new Error('پاسخ نامعتبر از n8n');return r;
+  });
+};
+wfAssistant=function(text){
+  if(!useN8n())return _int.wfAssistant(text);
+  return runRemote('دستیار خرید هوشمند','پیام مشتری در چت',async()=>{
+    const r=await n8nCall('zn-assistant',{text});if(typeof r.relevant!=='boolean')throw new Error('پاسخ نامعتبر از n8n');return r;
+  });
+};
+wfProductText=function(pid){
+  if(!useN8n())return _int.wfProductText(pid);
+  return runRemote('تولید متن محصول','درخواست مدیر در پنل',async()=>{
+    const r=await n8nCall('zn-product-text',{pid});if(!r.ok)throw new Error('تولید متن انجام نشد');return r.draft;
+  });
+};
+wfDailySummary=function(trigger){
+  if(!useN8n())return _int.wfDailySummary(trigger);
+  return runRemote('خلاصه‌ی وضعیت روزانه',trigger||'اجرای دستی مدیر',async()=>{
+    const r=await n8nCall('zn-summary',{});if(!r.ok)throw new Error('تولید خلاصه انجام نشد');
+    const st=await n8nCall('zn-db',{op:'state'},{timeout:15000});return{text:(st.summaries[0]||{}).text||'',s:r.rec&&r.rec.stats};
+  });
+};
+tickScheduler=function(){if(useN8n())return;return _int.tickScheduler()};
+managerAction=async function(msgId,action){
+  if(!useN8n())return _int.managerAction(msgId,action);
+  const m=db.inbox.find(x=>x.id===msgId);if(!m||m.handled)return;
+  const nm=m.kind==='order'?'تأیید یا رد سفارش توسط مدیر':'تأیید متن محصول';
+  try{
+    await runRemote(nm,'انتخاب مدیر در کانال پیام',async()=>{
+      let r;
+      if(m.kind==='order')r=await n8nCall('zn-order-decision',{code:m.ref,decision:action,msgId});
+      else if(m.kind==='ptext')r=await n8nCall('zn-text-decision',{pid:m.ref,decision:action,msgId});
+      else return;
+      if(!r.ok)throw new Error(r.error||'انجام نشد');
+    });
+  }catch(e){
+    const stale=/پیش‌نویسی|قبلاً|پیدا نشد/.test(e.message);
+    toast(stale?'این مورد قبلاً تعیین تکلیف شده یا دیگر معتبر نیست؛ پیام بسته شد.':'خطا: '+e.message,'bad');
+    if(stale){const res=m.kind==='ptext'?'پیش‌نویس دیگر معتبر نیست؛ از تب محصولات دوباره تولید کنید':'این مورد قبلاً تعیین تکلیف شده است';m.handled=true;m.result=res;n8nWrite({op:'handleInbox',id:msgId,result:res})}
+  }
+  syncN8n(true);render();
+};
+/* تغییرهای پنل مدیر که مستقیم روی ذخیره‌گاه n8n نوشته می‌شوند */
+function n8nWrite(body){
+  if(!useN8n())return;
+  n8nCall('zn-db',body,{timeout:20000}).then(()=>syncN8n(true)).catch(e=>toast(e.message,'bad'));
+}
+/* همگام‌سازی خودکار خاموش است (برای صرفه‌جویی در اجراهای n8n). فقط هنگام باز شدن بخش‌های مدیر، حداکثر دقیقه‌ای یک بار */
+window.addEventListener('hashchange',()=>{if(useN8n()&&location.hash.startsWith('#/admin')&&Date.now()-lastSync>60000)syncN8n(true)});
+
+/* ---------- شروع ---------- */
+load();render();if(useN8n())syncN8n(true);
+setTimeout(()=>{try{if(!sessionStorage.getItem('zn_greeted')&&!chat.open&&!/^#\/admin/.test(location.hash)){sessionStorage.setItem('zn_greeted','1');chat.greet=true;drawChat()}}catch(e){}},2500);
+setInterval(tickScheduler,30000);setTimeout(tickScheduler,2000);
+/* بهبود فرم‌ها: تبدیل ارقام فارسی و اعتبارسنجی هم‌زمان */
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='INPUT'&&(t.name==='phone'||(t.name==='user'&&/[۰-۹٠-٩]/.test(t.value)))){const v=toEn(t.value);if(v!==t.value)t.value=v}});
+document.addEventListener('focusout',e=>{
+  const t=e.target,f=t.closest&&t.closest('form[data-form="checkout"]');if(!f||!t.name)return;
+  const rules={name:v=>v.trim().length>=3?'':'نام و نام خانوادگی را کامل وارد کنید.',phone:v=>/^09\d{9}$/.test(toEn(v).replace(/[\s-]/g,''))?'':'شماره‌ی موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.',address:v=>v.trim().length>=10?'':'نشانی را کامل (حداقل ۱۰ حرف) وارد کنید.',pw:v=>!v||v.length>=6?'':'رمز عبور باید حداقل ۶ نویسه باشد.'};
+  const r=rules[t.name];if(!r)return;
+  const msg=r(t.value);const holder=t.closest('.pwrow')||t;let er=holder.nextElementSibling;
+  if(!(er&&er.classList.contains('err'))){er=document.createElement('div');er.className='err';holder.after(er)}
+  er.textContent=msg;t.classList.toggle('bad',!!msg);t.classList.toggle('good',!msg&&!!t.value);
+});
+</script>
+</body>
+</html>
