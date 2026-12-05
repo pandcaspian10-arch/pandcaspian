@@ -337,6 +337,7 @@ function load(){
   try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
   if(!db||!db.products||!db.products.length){db=seed();save()}
   else if(db.meta?.seedVer!==SEED_VER){const sd=seed(),oldP=db.products||[];db.products=sd.products.map(p=>{const o=oldP.find(x=>x.id===p.id);return o?{...p,stock:o.stock,draftText:o.draftText,aiText:o.aiText,textStatus:o.textStatus||'none'}:p});db.faq=sd.faq;db.meta={...(db.meta||{}),seedVer:SEED_VER};db.settings=db.settings||{};db.settings.n8nPushed=0;save()}
+  normFaq();
 }
 function save(){if(!PERSIST())return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('حافظه‌ی مرورگر پر است؛ تصاویر کم‌حجم‌تری انتخاب کنید.','bad')}}
 const PERSIST=()=>!TESTING;
@@ -450,9 +451,14 @@ function localClassify(text){
 const STOP=new Set(['که','را','از','به','در','با','و','یا','این','آن','هم','برای','چه','چی','چند','چقدر','آیا','است','هست','می','میشه','می‌شود','شود','شه','من','ما','شما','کنم','کنید','باید','بود','تا','یک','هر','کجا','چطور','چگونه','دارید','دارد','هستند']);
 const toks=s=>normFa(s).split(' ').filter(w=>w.length>1&&!STOP.has(w));
 function tokHit(a,b){return a===b||(a.length>=4&&b.length>=4&&(a.startsWith(b)||b.startsWith(a)))}
-function localFaq(text){
+const SALES_IDS=['f1','f2','f11','f12','f13','f14','f15','f16','f17','f18'];
+const faqSec=f=>f.section==='sales'||f.section==='support'?f.section:(SALES_IDS.includes(f.id)?'sales':'support');
+const normFaq=()=>{db.faq=(db.faq||[]).map(f=>({...f,section:faqSec(f)}))};
+const supFaq=()=>db.faq.filter(f=>faqSec(f)==='support');
+const salesFaq=()=>db.faq.filter(f=>faqSec(f)==='sales');
+function localFaq(text,list){
   const q=toks(text);let best=null,bs=0;
-  for(const f of db.faq){
+  for(const f of (list||supFaq())){
     const ft=toks(f.q),kt=toks(f.kw||'');let sc=0;
     for(const w of q){if(kt.some(k=>tokHit(w,k)))sc+=2;else if(ft.some(k=>tokHit(w,k)))sc+=1}
     if(sc>bs){bs=sc;best=f}
@@ -461,6 +467,7 @@ function localFaq(text){
 }
 function localAssistant(text){
   const t=normFa(text);
+  const sf=localFaq(text,salesFaq());if(sf)return{relevant:true,reply:'',product_ids:[],faq_id:sf};
   const rel=['زیور','گردنبند','گوشواره','دستبند','هدیه','نقره','فیروزه','نگین','قیمت','بودجه','تومان','میلیون','خرید','پیشنهاد','سایت','فروشگاه','مادر','همسر','دوست','تولد','سنتی','ساده','شیک','ارزان','لاجورد','محصول','انگشتر','نیلی','سرمه','آبی','مجلسی'].some(w=>t.includes(w));
   if(!rel)return{relevant:false,reply:'',product_ids:[]};
   let list=db.products.filter(p=>p.stock>0);
@@ -618,11 +625,11 @@ async function wfSupport(text){
     }
     if(cat==='product_question'){
       const fid=await ctx.step('جست‌وجوی پاسخ در پایگاه دانش (فقط پرسش‌وپاسخ‌های ثبت‌شده)',async()=>{
-        const r=await callLLM(PROMPTS.faq.system+'\n\nفهرست:\n'+db.faq.map(f=>`${f.id}: ${f.q}`).join('\n')+'\n\nپرسش مشتری: '+text,text);
+        const r=await callLLM(PROMPTS.faq.system+'\n\nفهرست:\n'+supFaq().map(f=>`${f.id}: ${f.q}`).join('\n')+'\n\nپرسش مشتری: '+text,text);
         if(r===null)return localFaq(text);
-        const id=parseJSON(r).faq_id;if(id!==null&&!db.faq.some(f=>f.id===id))throw new Error('شناسه‌ی نامعتبر از مدل');return id;
+        const id=parseJSON(r).faq_id;if(id!==null&&!supFaq().some(f=>f.id===id))throw new Error('شناسه‌ی نامعتبر از مدل');return id;
       },{retry:3});
-      if(fid){const f=db.faq.find(x=>x.id===fid);return{category:cat,referred:false,faqId:fid,reply:f.a}}
+      if(fid){const f=supFaq().find(x=>x.id===fid);return{category:cat,referred:false,faqId:fid,reply:f.a}}
       return refer('پاسخ این پرسش در پایگاه دانش نیست');
     }
     return refer('پیام در دسته‌ی سایر و بدون پاسخ ثبت‌شده');
@@ -634,13 +641,15 @@ async function wfAssistant(text){
   return runWF('دستیار خرید هوشمند','پیام مشتری در چت',async ctx=>{
     const out=await ctx.step('پیشنهاد محصول از میان داده‌های فروشگاه',async()=>{
       const cat=db.products.map(p=>({id:p.id,name:p.name,category:p.category,price:p.price,stock:p.stock,material:p.material,stone:p.stone,desc:p.desc}));
-      const r=await callLLM(PROMPTS.assistant.system+'\n\nمحصولات:\n'+JSON.stringify(cat),text);
+      const r=await callLLM(PROMPTS.assistant.system+'\nاگر پرسش مشتری درباره‌ی خرید (جنس، سایز، ارسال، پرداخت، هدیه، موجودی…) دقیقاً با یکی از پرسش‌های فروش هم‌معنی است، شناسه‌ی آن را در faq_id بگذار وگرنه faq_id را null بگذار. پاسخ را خودت نساز.\n\nپرسش‌های فروش:\n'+salesFaq().map(f=>`${f.id}: ${f.q}`).join('\n')+'\n\nمحصولات:\n'+JSON.stringify(cat),text);
       if(r===null)return localAssistant(text);
       const j=parseJSON(r);
       if(typeof j.relevant!=='boolean'||!Array.isArray(j.product_ids))throw new Error('ساختار پاسخ دستیار نامعتبر بود');
       return j;
     },{retry:3});
     return ctx.step('اعتبارسنجی پاسخ (محصولات واقعی و بدون عدد ساختگی)',()=>{
+      const sfq=out.faq_id?salesFaq().find(f=>f.id===out.faq_id):null;
+      if(sfq)return{relevant:true,reply:sfq.a,products:[],faqId:sfq.id};
       if(!out.relevant)return{relevant:false,reply:'من فقط درباره‌ی محصولات زرنگار و انتخاب زیورآلات می‌توانم کمک کنم 🌿',products:[]};
       const ids=[...new Set(out.product_ids)].filter(id=>db.products.some(p=>p.id===id&&p.stock>0));
       let reply=String(out.reply||'').trim();
@@ -994,8 +1003,12 @@ function aRuns(){
   <h3 style="color:var(--lapis)">اجراهای اخیر</h3>${db.runs.length?db.runs.slice(0,40).map(r=>`<details class="run"><summary>${r.status==='ok'?'✅':r.status==='failed'?'❌':'⏳'} <b>${esc(r.wf)}</b> <span style="color:var(--mute)">| ${esc(r.trigger)} | ${nowStr(r.start)} | ${dur(r)}</span></summary><ol>${r.steps.map(s=>`<li>${s.status==='ok'?'✔':'✖'} ${esc(s.label)} ${s.attempts>1?`<span class="badge warn">${fmt(s.attempts)} تلاش</span>`:''} ${s.note?`<span style="color:var(--mute)">(${esc(s.note)})</span>`:''}</li>`).join('')}</ol>${r.error?`<div style="color:var(--bad)">خطا: ${esc(r.error)}</div>`:''}</details>`).join(''):emptyBox('⚙️','هنوز ورک‌فلویی اجرا نشده است.')}`;
 }
 function aFaq(){
-  return `<div class="row" style="margin-bottom:10px"><b>پایگاه دانش پشتیبانی: ${fmt(db.faq.length)} پرسش‌وپاسخ ${db.faq.length>=20?'<span class="badge ok">حداقل ۲۰ ✔</span>':'<span class="badge bad">کمتر از ۲۰</span>'}</b><button class="btn sm" data-act="fEdit" data-id="">+ افزودن</button></div>
-  <div class="tblwrap"><table class="tbl"><tr><th>پرسش</th><th>پاسخ</th><th></th></tr>${db.faq.map(f=>`<tr><td>${esc(f.q)}</td><td>${esc(f.a)}</td><td style="white-space:nowrap"><button class="btn sm alt" data-act="fEdit" data-id="${f.id}">ویرایش</button> <button class="btn sm bad" data-act="fDel" data-id="${f.id}">حذف</button></td></tr>`).join('')}</table></div>`;
+  const tbl=(sec,title,note)=>{const l=db.faq.filter(f=>faqSec(f)===sec);
+    return `<div class="row" style="margin:14px 0 10px"><b>${title}: ${fmt(l.length)} پرسش‌وپاسخ</b><button class="btn sm" data-act="fEdit" data-id="" data-sec="${sec}">+ افزودن</button></div><p style="color:var(--mute);margin:0 0 8px">${note}</p>
+  <div class="tblwrap"><table class="tbl"><tr><th>پرسش</th><th>پاسخ</th><th></th></tr>${l.map(f=>`<tr><td>${esc(f.q)}</td><td>${esc(f.a)}</td><td style="white-space:nowrap"><button class="btn sm alt" data-act="fEdit" data-id="${f.id}">ویرایش</button> <button class="btn sm bad" data-act="fDel" data-id="${f.id}">حذف</button></td></tr>`).join('')}</table></div>`};
+  return `<div class="row"><b>پایگاه دانش ${db.faq.length>=20?'<span class="badge ok">حداقل ۲۰ ✔</span>':'<span class="badge bad">کمتر از ۲۰</span>'}</b></div>`
+   +tbl('support','پایگاه دانش پشتیبانی','فقط ورک‌فلو پشتیبانی از این بخش پاسخ می‌دهد (پس از خرید: پیگیری، لغو، نگهداری…).')
+   +tbl('sales','پایگاه دانش فروش','فقط دستیار خرید از این بخش پاسخ می‌دهد (پیش از خرید: جنس، سایز، ارسال، پرداخت…).');
 }
 function aPrompts(){
   return `<p>همه‌ی Promptهای زنده‌ی سامانه که در ورک‌فلوها استفاده می‌شوند، با شماره‌ی نسخه:</p>${Object.entries(PROMPTS).map(([k,p])=>`<div class="panel" style="margin-bottom:12px"><div class="row"><b>${p.title}</b><span class="badge info">نسخه ${p.v}</span></div><div style="color:var(--mute);font-size:13px">${p.io}</div><div class="mono">${esc(p.system)}</div></div>`).join('')}`;
@@ -1037,8 +1050,8 @@ const TESTS=[
  ['دستیار خرید: فقط محصولات واقعی در بودجه',async()=>{const r=await wfAssistant('یک هدیه زیر ۱۰۰ میلیون تومان می‌خوام');if(!r.products.length)throw new Error('پیشنهادی نداد');if(r.products.some(p=>p.price>100000000||!db.products.includes(p)))throw new Error('خارج از بودجه یا ساختگی');return r.products.map(p=>p.name).join('، ')}],
  ['تولید متن محصول: ≤۸۰ کلمه، ۵ هشتگ، ارسال به مدیر و ذخیره پس از تأیید',async()=>{const t=await wfProductText('p1');if(countWords(t.description)>80||t.hashtags.length!==5)throw new Error('قالب غلط');const m=db.inbox.find(x=>x.kind==='ptext'&&x.ref==='p1');if(!m)throw new Error('به مدیر نرفت');await wfProductTextDecision('p1','approve');if(db.products[0].textStatus!=='approved'||!db.products[0].aiText)throw new Error('ذخیره نشد');return countWords(t.description)+' کلمه'}],
  ['خلاصه‌ی روزانه: سه جمله، اعداد درست، ارسال به مدیر',async()=>{await wfOrderIntake(baseOrder());const r=await wfDailySummary('آزمون');const n=r.text.split(/[.!؟?]+/).map(x=>x.trim()).filter(Boolean).length;if(n!==3)throw new Error('جمله‌ها: '+n);if(!numbersSubset(r.text,`${r.s.orders} ${r.s.sales} ${r.s.pending}`))throw new Error('عدد غلط');if(!db.inbox.some(m=>m.kind==='summary'))throw new Error('ارسال نشد');return'۳ جمله'}],
- ['Retry: با دو خطای موقت، گام در تلاش سوم موفق می‌شود',async()=>{db.settings.simFail='twice';const r=await wfSupport('جنس چیه؟');db.settings.simFail='none';const run=db.runs.find(x=>x.wf==='پشتیبانی مشتری');const s=run.steps.find(s=>s.attempts>1);if(!s||s.attempts!==3||run.status!=='ok')throw new Error('Retry کار نکرد');return'۳ تلاش، موفق'}],
- ['Error Workflow: با قطعی کامل سرویس، خطا ثبت و به مدیر اعلام می‌شود',async()=>{db.settings.simFail='always';const n=db.errors.length;let failed=false;try{await wfSupport('جنس چیه؟')}catch(e){failed=true}db.settings.simFail='none';if(!failed)throw new Error('خطا نیامد');if(db.errors.length!==n+1)throw new Error('خطا ثبت نشد');if(!db.inbox.some(m=>m.kind==='error'&&m.text.includes('پشتیبانی مشتری')))throw new Error('به مدیر نرفت');return'ثبت و اعلان شد'}]
+ ['Retry: با دو خطای موقت، گام در تلاش سوم موفق می‌شود',async()=>{db.settings.simFail='twice';const r=await wfSupport('هزینه ارسال چقدره؟');db.settings.simFail='none';const run=db.runs.find(x=>x.wf==='پشتیبانی مشتری');const s=run.steps.find(s=>s.attempts>1);if(!s||s.attempts!==3||run.status!=='ok')throw new Error('Retry کار نکرد');return'۳ تلاش، موفق'}],
+ ['Error Workflow: با قطعی کامل سرویس، خطا ثبت و به مدیر اعلام می‌شود',async()=>{db.settings.simFail='always';const n=db.errors.length;let failed=false;try{await wfSupport('هزینه ارسال چقدره؟')}catch(e){failed=true}db.settings.simFail='none';if(!failed)throw new Error('خطا نیامد');if(db.errors.length!==n+1)throw new Error('خطا ثبت نشد');if(!db.inbox.some(m=>m.kind==='error'&&m.text.includes('پشتیبانی مشتری')))throw new Error('به مدیر نرفت');return'ثبت و اعلان شد'}]
 ];
 async function runTests(){
   const snap=JSON.stringify(db),cartSnap=localStorage.getItem(CARTKEY);
@@ -1123,9 +1136,9 @@ function productForm(id){
   <div><label>مسیر ویدئو (اختیاری)</label><input name="video" dir="ltr" placeholder="videos/p1.mp4" value="${esc(p.video||'')}"></div>
   <div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره</button><button type="button" class="btn alt" data-act="closeModal">بستن</button></div></form>`);
 }
-function faqForm(id){
-  const f=db.faq.find(x=>x.id===id)||{q:'',a:'',kw:''};
-  openModal(`<h3>${id?'ویرایش':'افزودن'} پرسش‌وپاسخ</h3><form class="form" data-form="faq" data-id="${id||''}"><div><label>پرسش</label><input name="q" value="${esc(f.q)}"></div><div><label>پاسخ</label><textarea name="a" rows="3">${esc(f.a)}</textarea></div><div><label>کلمات کلیدی (برای جست‌وجوی محلی)</label><input name="kw" value="${esc(f.kw)}"></div><div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره</button><button type="button" class="btn alt" data-act="closeModal">بستن</button></div></form>`);
+function faqForm(id,sec){
+  const f=db.faq.find(x=>x.id===id)||{q:'',a:'',kw:'',section:sec||'support'};
+  openModal(`<h3>${id?'ویرایش':'افزودن'} پرسش‌وپاسخ</h3><form class="form" data-form="faq" data-id="${id||''}"><div><label>بخش</label><select name="section"><option value="support"${faqSec(f)==='support'?' selected':''}>پشتیبانی</option><option value="sales"${faqSec(f)==='sales'?' selected':''}>فروش</option></select></div><div><label>پرسش</label><input name="q" value="${esc(f.q)}"></div><div><label>پاسخ</label><textarea name="a" rows="3">${esc(f.a)}</textarea></div><div><label>کلمات کلیدی (برای جست‌وجوی محلی)</label><input name="kw" value="${esc(f.kw)}"></div><div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره</button><button type="button" class="btn alt" data-act="closeModal">بستن</button></div></form>`);
 }
 function resizeImg(file){
   return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)});
@@ -1181,7 +1194,7 @@ const ACT={
   async pDel(el){if(await confirmBox('این محصول حذف شود؟ این کار قابل بازگشت نیست.')){db.products=db.products.filter(p=>p.id!==el.dataset.id);save();render();n8nWrite({op:'deleteProduct',id:el.dataset.id})}},
   syncNow(){if(!useN8n()){toast('موتور روی n8n نیست');return}toast('در حال به‌روزرسانی…');syncN8n(true).then(()=>{toast('به‌روز شد ✔');render()})},
   pText(el){el.disabled=true;toast('در حال تولید متن…');wfProductText(el.dataset.id).then(()=>{toast('متن به کانال مدیر رفت؛ آنجا تأیید کنید.');render()}).catch(e=>{toast('خطا: '+e.message,'bad');render()})},
-  fEdit(el){faqForm(el.dataset.id)},
+  fEdit(el){faqForm(el.dataset.id,el.dataset.sec)},
   async fDel(el){if(await confirmBox('این پرسش‌وپاسخ حذف شود؟')){db.faq=db.faq.filter(f=>f.id!==el.dataset.id);save();render();n8nWrite({op:'setFaq',faq:db.faq})}},
   async runTests(el){el.disabled=true;el.textContent='در حال اجرا…';testResults=await runTests();render()},
   export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='zarnegar-backup.json';a.click()},
@@ -1259,7 +1272,7 @@ document.addEventListener('submit',async e=>{
     else toast('حالت داخلی فعال شد');render()}
   else if(kind==='faq'){
     if(D.q.trim().length<4||D.a.trim().length<4)return err('پرسش و پاسخ را کامل بنویسید.');
-    const id=f.dataset.id;if(id){Object.assign(db.faq.find(x=>x.id===id),{q:D.q.trim(),a:D.a.trim(),kw:D.kw.trim()})}else db.faq.push({id:'f'+uid(),q:D.q.trim(),a:D.a.trim(),kw:D.kw.trim()});
+    const id=f.dataset.id;if(id){const sec=D.section==='sales'?'sales':'support';Object.assign(db.faq.find(x=>x.id===id),{q:D.q.trim(),a:D.a.trim(),kw:D.kw.trim(),section:sec})}else db.faq.push({id:'f'+uid(),q:D.q.trim(),a:D.a.trim(),kw:D.kw.trim(),section:D.section==='sales'?'sales':'support'});
     save();closeModal();render();n8nWrite({op:'setFaq',faq:db.faq});
   }
   else if(kind==='gold'){
@@ -1331,7 +1344,7 @@ function syncN8n(force){
         db.settings.n8nPushed=SEED_VER;save();
       }
       const sig=JSON.stringify([r.products,r.orders,r.inbox,r.errors,r.tickets,r.summaries]);
-      if(r.products.length)db.products=r.products;db.orders=r.orders;db.inbox=r.inbox;db.errors=r.errors;db.tickets=r.tickets;db.summaries=r.summaries;db.notifications=r.notifications;if(r.faq.length)db.faq=r.faq;
+      if(r.products.length)db.products=r.products;db.orders=r.orders;db.inbox=r.inbox;db.errors=r.errors;db.tickets=r.tickets;db.summaries=r.summaries;db.notifications=r.notifications;if(r.faq.length){const need=r.faq.some(f=>f.section!=='sales'&&f.section!=='support');db.faq=r.faq;normFaq();if(need)n8nCall('zn-db',{op:'setFaq',faq:db.faq},{timeout:20000}).catch(()=>{})}
       lastSync=Date.now();reconcileInbox();save();
       if(sig!==lastSig){
         const first=lastSig==='';lastSig=sig;
