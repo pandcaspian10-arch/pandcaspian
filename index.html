@@ -292,6 +292,7 @@ function seed(){
   const day=864e5;
   return {
    meta:{sample:true,version:1},
+   coupons:[{code:'ZARNEGAR10',type:'percent',value:10,min:0,max:0,expires:0,active:true,used:0}],
    settings:{goldPrice:GOLD_DEFAULT,provider:'sim',apiKey:'',model:'',summaryTime:'21:00',simFail:'none',lastSummary:''},
    users:[{id:'u_admin',name:'مدیر فروشگاه',username:'admin',phone:'',pw:hashPw('admin123'),role:'manager'}],
    products:[
@@ -337,7 +338,7 @@ function load(){
   try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
   if(!db||!db.products||!db.products.length){db=seed();save()}
   else if(db.meta?.seedVer!==SEED_VER){const sd=seed(),oldP=db.products||[];db.products=sd.products.map(p=>{const o=oldP.find(x=>x.id===p.id);return o?{...p,stock:o.stock,draftText:o.draftText,aiText:o.aiText,textStatus:o.textStatus||'none'}:p});db.faq=sd.faq;db.meta={...(db.meta||{}),seedVer:SEED_VER};db.settings=db.settings||{};db.settings.n8nPushed=0;save()}
-  normFaq();
+  normFaq();cpList();
 }
 function save(){if(!PERSIST())return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('حافظه‌ی مرورگر پر است؛ تصاویر کم‌حجم‌تری انتخاب کنید.','bad')}}
 const PERSIST=()=>!TESTING;
@@ -454,6 +455,17 @@ function tokHit(a,b){return a===b||(a.length>=4&&b.length>=4&&(a.startsWith(b)||
 const SALES_IDS=['f1','f2','f11','f12','f13','f14','f15','f16','f17','f18'];
 const faqSec=f=>f.section==='sales'||f.section==='support'?f.section:(SALES_IDS.includes(f.id)?'sales':'support');
 const normFaq=()=>{db.faq=(db.faq||[]).map(f=>({...f,section:faqSec(f)}))};
+const cpList=()=>db.coupons||(db.coupons=[]);
+function calcCoupon(code,total){
+  const cc=String(code||'').trim().toUpperCase();if(!cc)return{ok:true,discount:0,code:''};
+  const c=cpList().find(x=>x.code===cc);
+  if(!c||!c.active)return{ok:false,msg:'کد تخفیف نامعتبر است.'};
+  if(c.expires&&c.expires<Date.now())return{ok:false,msg:'مهلت این کد تخفیف تمام شده است.'};
+  if(c.max&&(c.used||0)>=c.max)return{ok:false,msg:'ظرفیت استفاده از این کد تخفیف تمام شده است.'};
+  if(c.min&&total<c.min)return{ok:false,msg:'حداقل مبلغ سفارش برای این کد '+money(c.min)+' است.'};
+  let d=c.type==='fixed'?c.value:Math.floor(total*c.value/100);d=Math.max(0,Math.min(d,total-1));
+  return{ok:true,discount:d,code:c.code};
+}
 const supFaq=()=>db.faq.filter(f=>faqSec(f)==='support');
 const salesFaq=()=>db.faq.filter(f=>faqSec(f)==='sales');
 function localFaq(text,list){
@@ -467,7 +479,7 @@ function localFaq(text,list){
 }
 function localAssistant(text){
   const t=normFa(text);
-  const sf=localFaq(text,salesFaq());if(sf)return{relevant:true,reply:'',product_ids:[],faq_id:sf};
+  const sf=/تومان|میلیون|بودجه|پیشنهاد|ارزان|زیر /.test(t)?null:localFaq(text,salesFaq());if(sf)return{relevant:true,reply:'',product_ids:[],faq_id:sf};
   const rel=['زیور','گردنبند','گوشواره','دستبند','هدیه','نقره','فیروزه','نگین','قیمت','بودجه','تومان','میلیون','خرید','پیشنهاد','سایت','فروشگاه','مادر','همسر','دوست','تولد','سنتی','ساده','شیک','ارزان','لاجورد','محصول','انگشتر','نیلی','سرمه','آبی','مجلسی'].some(w=>t.includes(w));
   if(!rel)return{relevant:false,reply:'',product_ids:[]};
   let list=db.products.filter(p=>p.stock>0);
@@ -556,7 +568,9 @@ function validateOrder(p){
     lines.push({id:pr.id,name:pr.name,price:pr.price,qty:q,size:pr.sizes?.length?size:''});total+=pr.price*q; /* مبلغ همیشه از قیمت ثبت‌شده محاسبه می‌شود نه از مرورگر */
   }
   if(!errors.items&&!(total>0))errors.items='مبلغ سفارش نامعتبر است.';
-  return{ok:!Object.keys(errors).length,errors,clean:{name,phone,address,note:(p.note||'').trim().slice(0,300),lines,total}};
+  let discount=0,couponCode='';
+  if(!errors.items&&String(p.coupon||'').trim()){const cr=calcCoupon(p.coupon,total);if(!cr.ok)errors.coupon=cr.msg;else{discount=cr.discount;couponCode=cr.code}}
+  return{ok:!Object.keys(errors).length,errors,clean:{name,phone,address,note:(p.note||'').trim().slice(0,300),lines,total,discount,couponCode}};
 }
 function makeOrderCode(){
   const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -578,11 +592,12 @@ async function wfOrderIntake(payload){
     const code=await ctx.step('ساخت کد سفارش یکتا و بررسی تکراری‌نبودن',()=>makeOrderCode());
     const order=await ctx.step('ثبت سفارش در جدول سفارش‌ها و رزرو موجودی',()=>{
       const c=v.clean;
-      const o={code,token:payload.token||'',userId:payload.userId||'',name:c.name,phone:c.phone,address:c.address,note:c.note,items:c.lines,total:c.total,status:'pending',createdAt:Date.now(),history:[{t:Date.now(),status:'pending',text:'سفارش ثبت شد و منتظر تأیید مدیر است.'}]};
+      const o={code,token:payload.token||'',userId:payload.userId||'',name:c.name,phone:c.phone,address:c.address,note:c.note,items:c.lines,subtotal:c.total,discount:c.discount,coupon:c.couponCode,total:c.total-c.discount,status:'pending',createdAt:Date.now(),history:[{t:Date.now(),status:'pending',text:'سفارش ثبت شد و منتظر تأیید مدیر است.'}]};
       c.lines.forEach(l=>{db.products.find(p=>p.id===l.id).stock-=l.qty});
+      if(c.couponCode){const cp=cpList().find(x=>x.code===c.couponCode);if(cp)cp.used=(cp.used||0)+1}
       db.orders.unshift(o);save();return o;
     });
-    await ctx.step('ارسال خلاصه‌ی سفارش به مدیر با دکمه‌های تأیید و رد',()=>managerSend({kind:'order',ref:order.code,text:`🛍 سفارش جدید ${order.code}\nمشتری: ${order.name} (${order.phone})\n${order.items.map(i=>`• ${i.name}${i.size?' ('+i.size+')':''} × ${fmt(i.qty)}`).join('\n')}\nمبلغ کل: ${money(order.total)}\nنشانی: ${order.address}`,buttons:[{id:'approve',label:'✅ تأیید',cls:''},{id:'reject',label:'❌ رد',cls:'bad'}]}));
+    await ctx.step('ارسال خلاصه‌ی سفارش به مدیر با دکمه‌های تأیید و رد',()=>managerSend({kind:'order',ref:order.code,text:`🛍 سفارش جدید ${order.code}\nمشتری: ${order.name} (${order.phone})\n${order.items.map(i=>`• ${i.name}${i.size?' ('+i.size+')':''} × ${fmt(i.qty)}`).join('\n')}${order.discount?`\nتخفیف (${order.coupon}): ${money(order.discount)}`:''}\nمبلغ کل: ${money(order.total)}\nنشانی: ${order.address}`,buttons:[{id:'approve',label:'✅ تأیید',cls:''},{id:'reject',label:'❌ رد',cls:'bad'}]}));
     return{ok:true,order};
   });
 }
@@ -592,7 +607,7 @@ async function wfOrderDecision(code,decision){
     if(o.status!=='pending')throw new Error('این سفارش قبلاً تعیین تکلیف شده است');
     await ctx.step('به‌روزرسانی وضعیت سفارش در فروشگاه',()=>{
       o.status=decision==='approve'?'approved':'rejected';
-      if(decision!=='approve')o.items.forEach(l=>{const p=db.products.find(p=>p.id===l.id);if(p)p.stock+=l.qty});
+      if(decision!=='approve'){o.items.forEach(l=>{const p=db.products.find(p=>p.id===l.id);if(p)p.stock+=l.qty});if(o.coupon){const cp=cpList().find(x=>x.code===o.coupon);if(cp&&cp.used>0)cp.used--}}
       save();
     });
     await ctx.step('ارسال پیام نتیجه به مشتری',()=>notifyCustomer(o,decision==='approve'?`سفارش ${o.code} تأیید شد و به‌زودی آماده‌ی ارسال می‌شود.`:`متأسفیم؛ سفارش ${o.code} تأیید نشد. برای اطلاعات بیشتر با پشتیبانی تماس بگیرید.`));
@@ -772,7 +787,7 @@ function drawBar(){
    <button class="ibtn burger" data-act="burger" aria-label="منو">☰</button>
    <nav class="main" id="nav"><a class="${h==='#/'?'on':''}" href="#/">خانه</a><a class="${on('#/catalog')||on('#/product')}" href="#/catalog">فروشگاه</a><a class="${on('#/track')}" href="#/track">پیگیری سفارش</a><a class="${on('#/about')}" href="#/about">درباره‌ی ما</a>${u?.role==='manager'?`<a class="${on('#/admin')}" href="#/admin/dashboard">پنل مدیر</a>`:''}</nav>
    <div class="sp"></div>
-   ${u?`<a class="ibtn" href="${u.role==='manager'?'#/admin/dashboard':'#/account'}">👤 ${esc(u.name.split(' ')[0])}</a><button class="ibtn" data-act="logout">خروج</button>`:`<a class="ibtn" href="#/login">ورود / ثبت‌نام</a>`}
+   ${u?`<a class="ibtn" href="${u.role==='manager'?'#/admin/dashboard':'#/account'}">${u.avatar?`<img src="${u.avatar}" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle"> `:'👤 '}${esc(u.name.split(' ')[0])}</a><button class="ibtn" data-act="logout">خروج</button>`:`<a class="ibtn" href="#/login">ورود / ثبت‌نام</a>`}
    <a class="ibtn" href="#/cart" aria-label="سبد خرید">🛒${cart?`<span class="n">${fmt(cart)}</span>`:''}</a>`;
   $('#foot').innerHTML=`<div class="row"><div><b>زرنگار</b> | زیورآلات ایرانی<br>طراحی با الهام از نقوش و رنگ‌های ایرانی<br><a href="#/about" style="color:var(--gold)">درباره‌ی ما</a></div><div>بخشی از تصاویر و متن‌های این سایت با کمک هوش مصنوعی ساخته یا ویرایش شده‌اند<br>و پیش از انتشار توسط مدیر بازبینی می‌شوند.</div></div><div class="sig">✦ طراحی و توسعه توسط <b>گروه پندکاسپین</b> ۱۴۰۵ ✦</div>`;
 }
@@ -894,14 +909,15 @@ function vCheckout(){
   const u=sessUser();let last={};try{last=JSON.parse(localStorage.getItem('zn_last')||'{}')}catch(e){}
   if(!u)return `<h2 class="sec">ثبت سفارش</h2><div class="steps"><span>۱. سبد خرید</span>›<b>۲. ورود یا ثبت‌نام</b>›<span>۳. اطلاعات سفارش</span>›<span>۴. تأیید مدیر</span></div><div class="panel" style="max-width:560px;margin:24px auto;text-align:center"><div style="font-size:42px">🔐</div><h3 style="color:var(--lapis)">برای ثبت سفارش وارد حساب خود شوید</h3><p style="color:var(--mute)">ثبت‌نام فقط چند ثانیه طول می‌کشد و با آن می‌توانید سفارش‌هایتان را پیگیری کنید. سبد خرید شما حفظ می‌شود.</p><div class="row" style="justify-content:center;gap:10px"><a class="btn" href="#/register">ثبت‌نام</a><a class="btn alt" href="#/login">ورود</a></div></div>`;
   const v={name:u?.role==='customer'?u.name:(last.name||''),phone:u?.phone||last.phone||'',address:u?.address||last.address||'',note:'',...checkoutVals};
-  const e=checkoutErr;const total=ls.reduce((s,l)=>s+l.p.price*l.qty,0);
+  const e=checkoutErr;const total=ls.reduce((s,l)=>s+l.p.price*l.qty,0);const cpr=calcCoupon(v.coupon,total);const disc=cpr.ok?cpr.discount:0;
   return `<h2 class="sec">ثبت سفارش</h2><div class="steps"><span>۱. سبد خرید</span>›<span>۲. ورود</span>›<b>۳. اطلاعات و ثبت سفارش</b>›<span>۴. تأیید مدیر</span></div><div class="pd" style="margin-top:0"><form class="panel form" data-form="checkout" novalidate>
    ${e?.items?`<div class="note" style="background:#f8e1e1;border-color:var(--bad)">${esc(e.items)}</div>`:''}
    <div class="two"><div><label>نام و نام خانوادگی</label><input name="name" value="${esc(v.name)}" autocomplete="name">${fieldErr(e,'name')}</div><div><label>شماره‌ی موبایل</label><input name="phone" dir="ltr" inputmode="tel" placeholder="09123456789" value="${esc(v.phone)}" ${u?.phone?'readonly':''}>${fieldErr(e,'phone')}</div></div>
    <div><label>نشانی کامل</label><textarea name="address" rows="3">${esc(v.address)}</textarea>${fieldErr(e,'address')}</div>
+   <div><label>کد تخفیف (اختیاری)</label><div class="row" style="gap:8px;flex-wrap:nowrap;justify-content:flex-start"><input name="coupon" dir="ltr" autocomplete="off" value="${esc(v.coupon||'')}" style="text-transform:uppercase"><button type="button" class="btn alt sm" data-act="applyCoupon">اعمال</button></div>${v.coupon?(cpr.ok?`<div style="color:var(--ok,#2a7a3b);margin-top:6px">✔ ${money(cpr.discount)} تخفیف اعمال شد</div>`:`<div class="err" style="margin-top:6px">${esc(cpr.msg)}</div>`):''}${fieldErr(e,'coupon')}</div>
    <div><label>توضیح سفارش (اختیاری؛ مثلاً هدیه است یا اندازه‌ی مچ)</label><textarea name="note" rows="2">${esc(v.note)}</textarea></div>
    <button class="btn" id="subBtn">ثبت سفارش</button><div style="font-size:12px;color:var(--mute)">پس از ثبت، سفارش شما منتظر تأیید مدیر می‌ماند و نتیجه از همین سایت قابل پیگیری است.</div></form>
-   <div class="panel"><b>خلاصه‌ی سفارش</b>${ls.map(l=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(l.p.name)}${l.size?' ('+esc(l.size)+')':''} × ${fmt(l.qty)}</span><span>${money(l.p.price*l.qty)}</span></div>`).join('')}<div class="row" style="margin-top:12px"><b>مبلغ کل</b><b>${money(total)}</b></div></div></div>`;
+   <div class="panel"><b>خلاصه‌ی سفارش</b>${ls.map(l=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(l.p.name)}${l.size?' ('+esc(l.size)+')':''} × ${fmt(l.qty)}</span><span>${money(l.p.price*l.qty)}</span></div>`).join('')}${disc?`<div class="row" style="margin-top:12px"><span>تخفیف (${esc(cpr.code)})</span><span>- ${money(disc)}</span></div>`:''}<div class="row" style="margin-top:12px"><b>مبلغ قابل پرداخت</b><b>${money(total-disc)}</b></div></div></div>`;
 }
 function vDone(code){
   const o=db.orders.find(x=>x.code===code);
@@ -933,7 +949,7 @@ function doneAccountBox(o){
 let trackRes=null;const loginFails={};
 function orderView(o){
   return `<div class="panel" style="margin-top:18px"><div class="row"><b class="latin" style="font-size:20px;direction:ltr">${esc(o.code)}</b>${stBadge(o.status)}</div><p style="color:var(--mute)">ثبت: ${nowStr(o.createdAt)}</p>
-  ${o.items.map(i=>`<div class="row" style="padding:5px 0"><span>${esc(i.name)}${i.size?' ('+esc(i.size)+')':''} × ${fmt(i.qty)}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}<div class="row" style="border-top:1px solid var(--line);padding-top:8px"><b>مبلغ کل</b><b>${money(o.total)}</b></div>
+  ${o.items.map(i=>`<div class="row" style="padding:5px 0"><span>${esc(i.name)}${i.size?' ('+esc(i.size)+')':''} × ${fmt(i.qty)}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}${o.discount?`<div class="row" style="padding:5px 0"><span>تخفیف (${esc(o.coupon)})</span><span>- ${money(o.discount)}</span></div>`:''}<div class="row" style="border-top:1px solid var(--line);padding-top:8px"><b>مبلغ کل</b><b>${money(o.total)}</b></div>
   <h4 style="margin-bottom:0">روند سفارش</h4><ul class="timeline">${[...o.history].reverse().map(h=>`<li>${esc(h.text)}<div style="font-size:12px;color:var(--mute)">${nowStr(h.t)}</div></li>`).join('')}</ul></div>`;
 }
 function vTrack(){
@@ -949,22 +965,37 @@ function vLogin(mode){
   <div><label>رمز عبور ${reg?'(حداقل ۶ نویسه)':''}</label><div class="pwrow"><input name="pw" type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}"><button type="button" class="btn alt sm" data-act="tpw">نمایش</button></div></div><div class="err" id="ferr"></div>
   <button class="btn">${reg?'ساخت حساب':'ورود'}</button></form><p style="text-align:center">${reg?'حساب دارید؟ <a href="#/login" style="color:var(--turq-d)">ورود</a>':'حساب ندارید؟ <a href="#/register" style="color:var(--turq-d)">ثبت‌نام</a>'}</p></div>`;
 }
+function avatarTag(u,size=64){
+  return u.avatar?`<img src="${u.avatar}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:2px solid var(--gold,#D4A63C)">`
+  :`<span style="width:${size}px;height:${size}px;border-radius:50%;background:var(--lapis,#13296B);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:${Math.round(size/2.2)}px;flex:none">${esc((u.name||'?').trim().charAt(0))}</span>`;
+}
 function vAccount(){
   const u=sessUser();if(!u){location.hash='#/login';return''}
   const mine=db.orders.filter(o=>o.userId===u.id||(u.phone&&o.phone===u.phone));
-  return `<h2 class="sec">حساب کاربری</h2><div class="panel"><b>${esc(u.name)}</b> <span style="color:var(--mute)" dir="ltr">${esc(u.phone)}</span></div><h2 class="sec">سفارش‌های من</h2>
+  const spent=mine.filter(o=>o.status!=='rejected').reduce((a,o)=>a+o.total,0);
+  const open=mine.filter(o=>o.status==='pending').length;
+  return `<h2 class="sec">حساب کاربری</h2>
+  <div class="panel"><div class="row" style="justify-content:flex-start;gap:16px;flex-wrap:wrap">${avatarTag(u,84)}<div><b style="font-size:18px">${esc(u.name)}</b><div dir="ltr" style="color:var(--mute);text-align:right">${esc(u.phone)}</div>
+   <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><label class="btn alt sm" style="cursor:pointer">${u.avatar?'تغییر عکس':'انتخاب عکس پروفایل'}<input type="file" accept="image/*" id="avatarIn" hidden></label>${u.avatar?'<button class="btn bad sm" data-act="avatarDel">حذف عکس</button>':''}</div></div></div>
+   <div class="stats" style="margin-top:14px"><div class="stat"><b>${fmt(mine.length)}</b><span>سفارش‌های من</span></div><div class="stat"><b>${fmt(open)}</b><span>در انتظار تأیید</span></div><div class="stat"><b>${money(spent)}</b><span>مجموع خرید</span></div></div></div>
+  <h2 class="sec">اطلاعات من</h2><div class="panel" style="max-width:640px"><form class="form" data-form="profile">
+   <div><label>نام و نام خانوادگی</label><input name="name" value="${esc(u.name)}" autocomplete="name"></div>
+   <div><label>شماره‌ی موبایل (نام کاربری)</label><input value="${esc(u.phone)}" dir="ltr" readonly></div>
+   <div><label>نشانی (در صفحه‌ی ثبت سفارش خودکار پر می‌شود)</label><textarea name="address" rows="3">${esc(u.address||'')}</textarea></div>
+   <div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره‌ی اطلاعات</button></div></form></div>
+  <h2 class="sec">تاریخچه‌ی سفارش‌ها</h2>
   ${mine.length?mine.map(orderView).join(''):emptyBox('📦','هنوز سفارشی ثبت نکرده‌اید.','<a class="btn" href="#/catalog">دیدن محصولات</a>')}`;
 }
 
 /* ----- پنل مدیر ----- */
-const ADMIN_TABS=[['dashboard','داشبورد'],['products','محصولات'],['orders','سفارش‌ها'],['inbox','کانال مدیر'],['runs','ورک‌فلوها و خطاها'],['faq','پایگاه دانش'],['prompts','Promptها'],['tests','آزمون‌ها'],['settings','تنظیمات']];
+const ADMIN_TABS=[['dashboard','داشبورد'],['products','محصولات'],['orders','سفارش‌ها'],['inbox','کانال مدیر'],['runs','ورک‌فلوها و خطاها'],['coupons','تخفیف‌ها'],['faq','پایگاه دانش'],['prompts','Promptها'],['tests','آزمون‌ها'],['settings','تنظیمات']];
 let ordFilter='';
 function vAdmin(tab){
   if(!isAdmin())return `<div class="panel" style="max-width:480px;margin:40px auto"><h3>دسترسی محدود</h3><p>این بخش فقط برای مدیر فروشگاه است.</p><a class="btn" href="#/login">ورود مدیر</a></div>`;
   reconcileInbox();
   const unread=db.inbox.filter(m=>!m.handled&&m.buttons).length;
   const side=`<aside class="side">${ADMIN_TABS.map(([k,l])=>`<a class="${tab===k?'on':''}" href="#/admin/${k}">${l}${k==='inbox'&&unread?`<span class="badge warn">${fmt(unread)}</span>`:''}</a>`).join('')}</aside>`;
-  const body={dashboard:aDash,products:aProducts,orders:aOrders,inbox:aInbox,runs:aRuns,faq:aFaq,prompts:aPrompts,tests:aTests,settings:aSettings}[tab]||aDash;
+  const body={dashboard:aDash,products:aProducts,orders:aOrders,inbox:aInbox,runs:aRuns,coupons:aCoupons,faq:aFaq,prompts:aPrompts,tests:aTests,settings:aSettings}[tab]||aDash;
   return `${db.meta.sample?'<div class="note">⚠️ محصولات، قیمت‌ها و پرسش‌وپاسخ‌های فعلی <b>داده‌ی نمونه</b> هستند. پیش از تحویل با اطلاعات واقعی جایگزین کنید. <button class="btn sm alt" data-act="dismissSample">متوجه شدم</button></div>':''}<div class="admin">${side}<section>${body()}</section></div>`;
 }
 function aDash(){
@@ -1001,6 +1032,23 @@ function aRuns(){
   return `<div class="row"><b>خطاهای ثبت‌شده (${fmt(db.errors.length)})</b></div>
   ${db.errors.length?`<div class="tblwrap"><table class="tbl"><tr><th>زمان</th><th>ورک‌فلو</th><th>مرحله</th><th>پیام</th></tr>${db.errors.slice(0,15).map(e=>`<tr><td>${nowStr(e.time)}</td><td>${esc(e.wf)}</td><td>${esc(e.step)}</td><td>${esc(e.message)}</td></tr>`).join('')}</table></div>`:'<p style="color:var(--mute)">خطایی ثبت نشده است.</p>'}
   <h3 style="color:var(--lapis)">اجراهای اخیر</h3>${db.runs.length?db.runs.slice(0,40).map(r=>`<details class="run"><summary>${r.status==='ok'?'✅':r.status==='failed'?'❌':'⏳'} <b>${esc(r.wf)}</b> <span style="color:var(--mute)">| ${esc(r.trigger)} | ${nowStr(r.start)} | ${dur(r)}</span></summary><ol>${r.steps.map(s=>`<li>${s.status==='ok'?'✔':'✖'} ${esc(s.label)} ${s.attempts>1?`<span class="badge warn">${fmt(s.attempts)} تلاش</span>`:''} ${s.note?`<span style="color:var(--mute)">(${esc(s.note)})</span>`:''}</li>`).join('')}</ol>${r.error?`<div style="color:var(--bad)">خطا: ${esc(r.error)}</div>`:''}</details>`).join(''):emptyBox('⚙️','هنوز ورک‌فلویی اجرا نشده است.')}`;
+}
+function aCoupons(){
+  const l=cpList();
+  return `<div class="row" style="margin-bottom:10px"><b>کدهای تخفیف: ${fmt(l.length)}</b><button class="btn sm" data-act="couponEdit" data-id="">+ کد تخفیف جدید</button></div>
+  <div class="tblwrap"><table class="tbl"><tr><th>کد</th><th>تخفیف</th><th>حداقل سفارش</th><th>استفاده</th><th>انقضا</th><th>وضعیت</th><th></th></tr>${l.map(c=>`<tr><td class="latin" dir="ltr">${esc(c.code)}</td><td>${c.type==='fixed'?money(c.value):fmt(c.value)+'٪'}</td><td>${c.min?money(c.min):'—'}</td><td>${fmt(c.used||0)}${c.max?' از '+fmt(c.max):''}</td><td>${c.expires?new Date(c.expires).toLocaleDateString('fa-IR'):'—'}</td><td>${c.active?(c.expires&&c.expires<Date.now()?'<span class="badge bad">منقضی</span>':'<span class="badge ok">فعال</span>'):'<span class="badge warn">غیرفعال</span>'}</td><td style="white-space:nowrap"><button class="btn sm alt" data-act="couponEdit" data-id="${esc(c.code)}">ویرایش</button> <button class="btn sm bad" data-act="couponDel" data-id="${esc(c.code)}">حذف</button></td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--mute)">هنوز کدی ثبت نشده است.</td></tr>'}</table></div>
+  <p style="color:var(--mute)">مشتری کد را در صفحه‌ی ثبت سفارش وارد می‌کند. مبلغ تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود (در حالت n8n هم در n8n). با رد سفارش، یک بار استفاده از کد برمی‌گردد.</p>`;
+}
+function couponForm(id){
+  const c=cpList().find(x=>x.code===id)||{code:'',type:'percent',value:'',min:0,max:0,expires:0,active:true};
+  const ed=c.expires?new Date(c.expires).toISOString().slice(0,10):'';
+  openModal(`<h3>${id?'ویرایش':'افزودن'} کد تخفیف</h3><form class="form" data-form="coupon" data-id="${esc(id||'')}">
+   <div><label>کد (انگلیسی)</label><input name="code" dir="ltr" value="${esc(c.code)}" ${id?'readonly':''} style="text-transform:uppercase"></div>
+   <div class="two"><div><label>نوع</label><select name="type"><option value="percent"${c.type==='percent'?' selected':''}>درصدی</option><option value="fixed"${c.type==='fixed'?' selected':''}>مبلغ ثابت (تومان)</option></select></div><div><label>مقدار</label><input name="value" inputmode="numeric" value="${esc(c.value)}"></div></div>
+   <div class="two"><div><label>حداقل مبلغ سفارش (۰ = بدون حداقل)</label><input name="min" inputmode="numeric" value="${esc(c.min||0)}"></div><div><label>سقف تعداد استفاده (۰ = نامحدود)</label><input name="max" inputmode="numeric" value="${esc(c.max||0)}"></div></div>
+   <div><label>تاریخ انقضا (اختیاری)</label><input name="expires" type="date" value="${ed}"></div>
+   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" ${c.active?'checked':''} style="width:auto"> فعال</label>
+   <div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره</button><button type="button" class="btn alt" data-act="closeModal">بستن</button></div></form>`);
 }
 function aFaq(){
   const tbl=(sec,title,note)=>{const l=db.faq.filter(f=>faqSec(f)===sec);
@@ -1140,8 +1188,8 @@ function faqForm(id,sec){
   const f=db.faq.find(x=>x.id===id)||{q:'',a:'',kw:'',section:sec||'support'};
   openModal(`<h3>${id?'ویرایش':'افزودن'} پرسش‌وپاسخ</h3><form class="form" data-form="faq" data-id="${id||''}"><div><label>بخش</label><select name="section"><option value="support"${faqSec(f)==='support'?' selected':''}>پشتیبانی</option><option value="sales"${faqSec(f)==='sales'?' selected':''}>فروش</option></select></div><div><label>پرسش</label><input name="q" value="${esc(f.q)}"></div><div><label>پاسخ</label><textarea name="a" rows="3">${esc(f.a)}</textarea></div><div><label>کلمات کلیدی (برای جست‌وجوی محلی)</label><input name="kw" value="${esc(f.kw)}"></div><div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره</button><button type="button" class="btn alt" data-act="closeModal">بستن</button></div></form>`);
 }
-function resizeImg(file){
-  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)});
+function resizeImg(file,m=900,q=.82){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)});
 }
 
 /* =====================================================================
@@ -1174,6 +1222,10 @@ const ACT={
   toggleChat(){chat.open=!chat.open;chat.greet=false;drawChat();if(chat.open)setTimeout(()=>$('#chatbox input[name=m]')?.focus(),50)},
   closeGreet(){chat.greet=false;drawChat()},
   ctab(el){chat.tab=el.dataset.v;drawChat()},
+  applyCoupon(el){const f=el.closest('form');checkoutVals={...checkoutVals,...Object.fromEntries(new FormData(f))};checkoutErr=null;render()},
+  avatarDel(){const u=sessUser();if(u){delete u.avatar;save();render()}},
+  couponEdit(el){couponForm(el.dataset.id)},
+  async couponDel(el){if(await confirmBox('این کد تخفیف حذف شود؟')){db.coupons=cpList().filter(c=>c.code!==el.dataset.id);save();render();n8nWrite({op:'deleteCoupon',code:el.dataset.id})}},
   dismissSample(){db.meta.sample=false;save();render()},
   runSummary(){wfDailySummary('اجرای دستی مدیر').then(()=>{toast('خلاصه به کانال مدیر رفت');render()}).catch(e=>{toast('خطا: '+e.message,'bad');render()})},
   ofilter(el){ordFilter=el.dataset.v;render()},
@@ -1209,6 +1261,9 @@ document.addEventListener('change',async e=>{
   if(t.id==='sort'){F.sort=t.value;render()}
   if(t.dataset?.up!==undefined&&t.files[0]){
     try{const d=await resizeImg(t.files[0]);const f=t.closest('form'),i=t.dataset.up;f.elements['img'+i+'d'].value=d;f.elements['img'+i].value='(آپلود شده)';toast('تصویر آماده شد')}catch(er){toast('تصویر خوانده نشد','bad')}
+  }
+  if(t.id==='avatarIn'&&t.files[0]){
+    try{const u=sessUser();u.avatar=await resizeImg(t.files[0],160,.75);save();toast('عکس پروفایل ذخیره شد');render()}catch(er){toast('تصویر خوانده نشد','bad')}
   }
   if(t.id==='imp'&&t.files[0]){
     try{const j=JSON.parse(await t.files[0].text());if(!j.products||!j.orders)throw 0;db=j;save();toast('پشتیبان بارگذاری شد');render()}catch(er){toast('فایل پشتیبان معتبر نیست','bad')}
@@ -1270,6 +1325,25 @@ document.addEventListener('submit',async e=>{
     const eng=D.engine,base=D.n8nBase.trim()||N8N_BASE;Object.assign(db.settings,{engine:eng,n8nBase:base});save();lastSig='';n8nOk=null;
     if(eng==='n8n'){toast('در حال اتصال به n8n…');syncN8n(true).then(()=>{toast(n8nOk?'به n8n وصل شد ✔':'اتصال برقرار نشد','')});}
     else toast('حالت داخلی فعال شد');render()}
+  else if(kind==='profile'){
+    const u=sessUser();if(!u)return;
+    const nm=D.name.trim(),ad=D.address.trim();
+    if(nm.length<3)return err('نام را کامل وارد کنید.');
+    if(ad&&ad.length<10)return err('نشانی را کامل (حداقل ۱۰ حرف) وارد کنید.');
+    u.name=nm;u.address=ad;save();toast('اطلاعات ذخیره شد');render();
+  }
+  else if(kind==='coupon'){
+    const code=D.code.trim().toUpperCase();
+    if(!/^[A-Z0-9_-]{3,20}$/.test(code))return err('کد باید ۳ تا ۲۰ حرف انگلیسی یا عدد باشد.');
+    const val=Number(toEn(D.value));if(!(val>0))return err('مقدار تخفیف را وارد کنید.');
+    if(D.type==='percent'&&val>90)return err('درصد تخفیف حداکثر ۹۰ است.');
+    const old=cpList().find(c=>c.code===code);
+    if(old&&f.dataset.id!==code)return err('این کد قبلاً ثبت شده است.');
+    const exp=D.expires?new Date(D.expires+'T23:59:59').getTime():0;
+    const rec={code,type:D.type==='fixed'?'fixed':'percent',value:val,min:Number(toEn(D.min||'0'))||0,max:Number(toEn(D.max||'0'))||0,expires:exp,active:!!D.active,used:old?old.used||0:0};
+    if(old)Object.assign(old,rec);else cpList().push(rec);
+    save();closeModal();render();n8nWrite({op:'upsertCoupon',coupon:rec});
+  }
   else if(kind==='faq'){
     if(D.q.trim().length<4||D.a.trim().length<4)return err('پرسش و پاسخ را کامل بنویسید.');
     const id=f.dataset.id;if(id){const sec=D.section==='sales'?'sales':'support';Object.assign(db.faq.find(x=>x.id===id),{q:D.q.trim(),a:D.a.trim(),kw:D.kw.trim(),section:sec})}else db.faq.push({id:'f'+uid(),q:D.q.trim(),a:D.a.trim(),kw:D.kw.trim(),section:D.section==='sales'?'sales':'support'});
@@ -1344,7 +1418,7 @@ function syncN8n(force){
         db.settings.n8nPushed=SEED_VER;save();
       }
       const sig=JSON.stringify([r.products,r.orders,r.inbox,r.errors,r.tickets,r.summaries]);
-      if(r.products.length)db.products=r.products;db.orders=r.orders;db.inbox=r.inbox;db.errors=r.errors;db.tickets=r.tickets;db.summaries=r.summaries;db.notifications=r.notifications;if(r.faq.length){const need=r.faq.some(f=>f.section!=='sales'&&f.section!=='support');db.faq=r.faq;normFaq();if(need)n8nCall('zn-db',{op:'setFaq',faq:db.faq},{timeout:20000}).catch(()=>{})}
+      if(r.products.length)db.products=r.products;db.orders=r.orders;db.inbox=r.inbox;db.errors=r.errors;db.tickets=r.tickets;db.summaries=r.summaries;db.notifications=r.notifications;if(r.coupons)db.coupons=r.coupons;if(r.faq.length){const need=r.faq.some(f=>f.section!=='sales'&&f.section!=='support');db.faq=r.faq;normFaq();if(need)n8nCall('zn-db',{op:'setFaq',faq:db.faq},{timeout:20000}).catch(()=>{})}
       lastSync=Date.now();reconcileInbox();save();
       if(sig!==lastSig){
         const first=lastSig==='';lastSig=sig;
