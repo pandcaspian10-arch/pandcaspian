@@ -345,7 +345,12 @@ const PERSIST=()=>!TESTING;
 const getCart=()=>{try{return JSON.parse(localStorage.getItem(CARTKEY)||'[]')}catch(e){return[]}};
 const setCart=c=>{localStorage.setItem(CARTKEY,JSON.stringify(c));drawBar()};
 const sessUser=()=>{const id=localStorage.getItem(SESSKEY);return db.users.find(u=>u.id===id)||null};
-const isAdmin=()=>sessUser()?.role==='manager';
+const isStaff=u=>!!u&&(u.role==='manager'||u.role==='admin')&&!u.disabled;
+const isAdmin=()=>isStaff(sessUser());
+const isOwner=()=>sessUser()?.role==='manager';
+const canTabFor=(u,k)=>{if(!isStaff(u))return false;if(u.role==='manager')return true;if(k==='profile')return true;if(k==='admins')return false;return(u.perms||[]).includes(k)};
+const canTab=k=>canTabFor(sessUser(),k);
+const adminHome=u=>'#/admin/'+((ADMIN_TABS.find(([k])=>canTabFor(u,k))||['profile'])[0]);
 
 /* ---------- پیام‌رسان مدیر (شبیه‌سازی کانال تلگرام) ---------- */
 function managerSend(m){
@@ -787,7 +792,7 @@ function drawBar(){
    <button class="ibtn burger" data-act="burger" aria-label="منو">☰</button>
    <nav class="main" id="nav"><a class="${h==='#/'?'on':''}" href="#/">خانه</a><a class="${on('#/catalog')||on('#/product')}" href="#/catalog">فروشگاه</a><a class="${on('#/track')}" href="#/track">پیگیری سفارش</a><a class="${on('#/about')}" href="#/about">درباره‌ی ما</a>${u?.role==='manager'?`<a class="${on('#/admin')}" href="#/admin/dashboard">پنل مدیر</a>`:''}</nav>
    <div class="sp"></div>
-   ${u?`<a class="ibtn" href="${u.role==='manager'?'#/admin/dashboard':'#/account'}">${u.avatar?`<img src="${u.avatar}" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle"> `:'👤 '}${esc(u.name.split(' ')[0])}</a><button class="ibtn" data-act="logout">خروج</button>`:`<a class="ibtn" href="#/login">ورود / ثبت‌نام</a>`}
+   ${u?`<a class="ibtn" href="${isStaff(u)?adminHome(u):'#/account'}">${u.avatar?`<img src="${u.avatar}" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle"> `:'👤 '}${esc(u.name.split(' ')[0])}</a><button class="ibtn" data-act="logout">خروج</button>`:`<a class="ibtn" href="#/login">ورود / ثبت‌نام</a>`}
    <a class="ibtn" href="#/cart" aria-label="سبد خرید">🛒${cart?`<span class="n">${fmt(cart)}</span>`:''}</a>`;
   $('#foot').innerHTML=`<div class="row"><div><b>زرنگار</b> | زیورآلات ایرانی<br>طراحی با الهام از نقوش و رنگ‌های ایرانی<br><a href="#/about" style="color:var(--gold)">درباره‌ی ما</a></div><div>بخشی از تصاویر و متن‌های این سایت با کمک هوش مصنوعی ساخته یا ویرایش شده‌اند<br>و پیش از انتشار توسط مدیر بازبینی می‌شوند.</div></div><div class="sig">✦ طراحی و توسعه توسط <b>گروه پندکاسپین</b> ۱۴۰۵ ✦</div>`;
 }
@@ -988,14 +993,15 @@ function vAccount(){
 }
 
 /* ----- پنل مدیر ----- */
-const ADMIN_TABS=[['dashboard','داشبورد'],['products','محصولات'],['orders','سفارش‌ها'],['inbox','کانال مدیر'],['runs','ورک‌فلوها و خطاها'],['coupons','تخفیف‌ها'],['faq','پایگاه دانش'],['prompts','Promptها'],['tests','آزمون‌ها'],['settings','تنظیمات']];
+const ADMIN_TABS=[['dashboard','داشبورد'],['products','محصولات'],['orders','سفارش‌ها'],['inbox','کانال مدیر'],['runs','ورک‌فلوها و خطاها'],['coupons','تخفیف‌ها'],['faq','پایگاه دانش'],['prompts','Promptها'],['tests','آزمون‌ها'],['settings','تنظیمات'],['admins','ادمین‌ها و دسترسی‌ها'],['profile','پروفایل من']];
 let ordFilter='';
 function vAdmin(tab){
-  if(!isAdmin())return `<div class="panel" style="max-width:480px;margin:40px auto"><h3>دسترسی محدود</h3><p>این بخش فقط برای مدیر فروشگاه است.</p><a class="btn" href="#/login">ورود مدیر</a></div>`;
+  if(!isAdmin())return `<div class="panel" style="max-width:480px;margin:40px auto"><h3>دسترسی محدود</h3><p>این بخش فقط برای مدیر و ادمین‌های فروشگاه است.</p><a class="btn" href="#/login">ورود مدیر</a></div>`;
   reconcileInbox();
   const unread=db.inbox.filter(m=>!m.handled&&m.buttons).length;
-  const side=`<aside class="side">${ADMIN_TABS.map(([k,l])=>`<a class="${tab===k?'on':''}" href="#/admin/${k}">${l}${k==='inbox'&&unread?`<span class="badge warn">${fmt(unread)}</span>`:''}</a>`).join('')}</aside>`;
-  const body={dashboard:aDash,products:aProducts,orders:aOrders,inbox:aInbox,runs:aRuns,coupons:aCoupons,faq:aFaq,prompts:aPrompts,tests:aTests,settings:aSettings}[tab]||aDash;
+  if(!canTab(tab))tab=(ADMIN_TABS.find(([k])=>canTab(k))||['profile'])[0];
+  const side=`<aside class="side">${ADMIN_TABS.filter(([k])=>canTab(k)).map(([k,l])=>`<a class="${tab===k?'on':''}" href="#/admin/${k}">${l}${k==='inbox'&&unread?`<span class="badge warn">${fmt(unread)}</span>`:''}</a>`).join('')}</aside>`;
+  const body={dashboard:aDash,products:aProducts,orders:aOrders,inbox:aInbox,runs:aRuns,coupons:aCoupons,faq:aFaq,prompts:aPrompts,tests:aTests,settings:aSettings,admins:aAdmins,profile:aProfile}[tab]||aDash;
   return `${db.meta.sample?'<div class="note">⚠️ محصولات، قیمت‌ها و پرسش‌وپاسخ‌های فعلی <b>داده‌ی نمونه</b> هستند. پیش از تحویل با اطلاعات واقعی جایگزین کنید. <button class="btn sm alt" data-act="dismissSample">متوجه شدم</button></div>':''}<div class="admin">${side}<section>${body()}</section></div>`;
 }
 function aDash(){
@@ -1032,6 +1038,33 @@ function aRuns(){
   return `<div class="row"><b>خطاهای ثبت‌شده (${fmt(db.errors.length)})</b></div>
   ${db.errors.length?`<div class="tblwrap"><table class="tbl"><tr><th>زمان</th><th>ورک‌فلو</th><th>مرحله</th><th>پیام</th></tr>${db.errors.slice(0,15).map(e=>`<tr><td>${nowStr(e.time)}</td><td>${esc(e.wf)}</td><td>${esc(e.step)}</td><td>${esc(e.message)}</td></tr>`).join('')}</table></div>`:'<p style="color:var(--mute)">خطایی ثبت نشده است.</p>'}
   <h3 style="color:var(--lapis)">اجراهای اخیر</h3>${db.runs.length?db.runs.slice(0,40).map(r=>`<details class="run"><summary>${r.status==='ok'?'✅':r.status==='failed'?'❌':'⏳'} <b>${esc(r.wf)}</b> <span style="color:var(--mute)">| ${esc(r.trigger)} | ${nowStr(r.start)} | ${dur(r)}</span></summary><ol>${r.steps.map(s=>`<li>${s.status==='ok'?'✔':'✖'} ${esc(s.label)} ${s.attempts>1?`<span class="badge warn">${fmt(s.attempts)} تلاش</span>`:''} ${s.note?`<span style="color:var(--mute)">(${esc(s.note)})</span>`:''}</li>`).join('')}</ol>${r.error?`<div style="color:var(--bad)">خطا: ${esc(r.error)}</div>`:''}</details>`).join(''):emptyBox('⚙️','هنوز ورک‌فلویی اجرا نشده است.')}`;
+}
+const PERM_TABS=()=>ADMIN_TABS.filter(([k])=>k!=='profile'&&k!=='admins');
+function aProfile(){
+  const u=sessUser();
+  const perms=u.role==='manager'?'همه‌ی بخش‌ها (مدیر اصلی)':PERM_TABS().filter(([k])=>(u.perms||[]).includes(k)).map(([,l])=>l).join('، ')||'—';
+  return `<div class="panel"><div class="row" style="justify-content:flex-start;gap:16px;flex-wrap:wrap">${avatarTag(u,84)}<div><b style="font-size:18px">${esc(u.name)}</b> <span class="badge ${u.role==='manager'?'ok':'warn'}">${u.role==='manager'?'مدیر اصلی':'ادمین'}</span><div dir="ltr" style="color:var(--mute);text-align:right">${esc(u.username)}</div>
+   <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><label class="btn alt sm" style="cursor:pointer">${u.avatar?'تغییر عکس':'انتخاب عکس پروفایل'}<input type="file" accept="image/*" id="avatarIn" hidden></label>${u.avatar?'<button class="btn bad sm" data-act="avatarDel">حذف عکس</button>':''}</div></div></div>
+   <p style="color:var(--mute)">دسترسی‌ها: ${esc(perms)}</p></div>
+  <div class="panel" style="max-width:560px;margin-top:14px"><b>اطلاعات</b><form class="form" data-form="adminprofile"><div><label>نام نمایشی</label><input name="name" value="${esc(u.name)}"></div><div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره</button></div></form></div>
+  <div class="panel" style="max-width:560px;margin-top:14px"><b>تغییر رمز عبور</b><form class="form" data-form="adminpw"><div><label>رمز فعلی</label><input name="old" type="password" dir="ltr" autocomplete="current-password"></div><div><label>رمز جدید (حداقل ۶ نویسه)</label><input name="pw" type="password" dir="ltr" autocomplete="new-password"></div><div class="err" id="ferr2"></div><div class="row"><button class="btn">تغییر رمز</button></div></form></div>`;
+}
+function aAdmins(){
+  if(!isOwner())return '<div class="note">این بخش فقط برای مدیر اصلی است.</div>';
+  const l=db.users.filter(u=>u.role==='manager'||u.role==='admin');
+  return `<div class="row" style="margin-bottom:10px"><b>مدیر و ادمین‌ها: ${fmt(l.length)}</b><button class="btn sm" data-act="staffEdit" data-id="">+ ادمین جدید</button></div>
+  <div class="tblwrap"><table class="tbl"><tr><th>نام</th><th>نام کاربری</th><th>نقش</th><th>دسترسی‌ها</th><th>وضعیت</th><th></th></tr>${l.map(u=>`<tr><td>${esc(u.name)}</td><td dir="ltr" class="latin">${esc(u.username)}</td><td>${u.role==='manager'?'مدیر اصلی':'ادمین'}</td><td>${u.role==='manager'?'همه':esc(PERM_TABS().filter(([k])=>(u.perms||[]).includes(k)).map(([,x])=>x).join('، ')||'—')}</td><td>${u.disabled?'<span class="badge warn">غیرفعال</span>':'<span class="badge ok">فعال</span>'}</td><td style="white-space:nowrap">${u.role==='admin'?`<button class="btn sm alt" data-act="staffEdit" data-id="${u.id}">ویرایش</button> <button class="btn sm bad" data-act="staffDel" data-id="${u.id}">حذف</button>`:'<span style="color:var(--mute)">از «پروفایل من»</span>'}</td></tr>`).join('')}</table></div>
+  <p style="color:var(--mute)">هر ادمین فقط بخش‌های انتخاب‌شده را در منوی پنل می‌بیند. مدیریت ادمین‌ها فقط برای مدیر اصلی است.</p>`;
+}
+function staffForm(id){
+  const u=db.users.find(x=>x.id===id)||{name:'',username:'',perms:['dashboard','orders'],disabled:false};
+  openModal(`<h3>${id?'ویرایش':'افزودن'} ادمین</h3><form class="form" data-form="staff" data-id="${esc(id||'')}">
+   <div><label>نام</label><input name="name" value="${esc(u.name)}"></div>
+   <div><label>نام کاربری (انگلیسی یا شماره‌ی موبایل)</label><input name="username" dir="ltr" value="${esc(u.username)}"></div>
+   <div><label>رمز عبور ${id?'(خالی = بدون تغییر)':'(حداقل ۶ نویسه)'}</label><input name="pw" type="password" dir="ltr" autocomplete="new-password"></div>
+   <div><label>دسترسی به بخش‌ها</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${PERM_TABS().map(([k,l])=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="p_${k}" ${(u.perms||[]).includes(k)?'checked':''} style="width:auto"> ${l}</label>`).join('')}</div></div>
+   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" ${u.disabled?'':'checked'} style="width:auto"> حساب فعال</label>
+   <div class="err" id="ferr"></div><div class="row"><button class="btn">ذخیره</button><button type="button" class="btn alt" data-act="closeModal">بستن</button></div></form>`);
 }
 function aCoupons(){
   const l=cpList();
@@ -1226,6 +1259,8 @@ const ACT={
   avatarDel(){const u=sessUser();if(u){delete u.avatar;save();render()}},
   couponEdit(el){couponForm(el.dataset.id)},
   async couponDel(el){if(await confirmBox('این کد تخفیف حذف شود؟')){db.coupons=cpList().filter(c=>c.code!==el.dataset.id);save();render();n8nWrite({op:'deleteCoupon',code:el.dataset.id})}},
+  staffEdit(el){staffForm(el.dataset.id)},
+  async staffDel(el){if(await confirmBox('این ادمین حذف شود؟')){db.users=db.users.filter(u=>u.id!==el.dataset.id||u.role==='manager');save();render()}},
   dismissSample(){db.meta.sample=false;save();render()},
   runSummary(){wfDailySummary('اجرای دستی مدیر').then(()=>{toast('خلاصه به کانال مدیر رفت');render()}).catch(e=>{toast('خطا: '+e.message,'bad');render()})},
   ofilter(el){ordFilter=el.dataset.v;render()},
@@ -1298,8 +1333,9 @@ document.addEventListener('submit',async e=>{
     const fk=(loginFails[key]=loginFails[key]||{n:0,t:0});
     if(fk.n>=5&&Date.now()-fk.t<30000)return err('تلاش‌های ناموفق زیاد بود؛ ۳۰ ثانیه صبر کنید.');
     if(cand.pw!==hashPw(D.pw)){fk.n++;fk.t=Date.now();return err('رمز عبور درست نیست.')}
+    if(cand.disabled)return err('این حساب غیرفعال شده است؛ با مدیر فروشگاه تماس بگیرید.');
     loginFails[key]=null;const u=cand;
-    localStorage.setItem(SESSKEY,u.id);location.hash=u.role==='manager'?'#/admin/dashboard':(getCart().length?'#/checkout':'#/account');render();
+    localStorage.setItem(SESSKEY,u.id);location.hash=isStaff(u)?adminHome(u):(getCart().length?'#/checkout':'#/account');render();
   }
   else if(kind==='quickreg'){
     const o=db.orders.find(x=>x.code===D.code);
@@ -1331,6 +1367,30 @@ document.addEventListener('submit',async e=>{
     if(nm.length<3)return err('نام را کامل وارد کنید.');
     if(ad&&ad.length<10)return err('نشانی را کامل (حداقل ۱۰ حرف) وارد کنید.');
     u.name=nm;u.address=ad;save();toast('اطلاعات ذخیره شد');render();
+  }
+  else if(kind==='adminprofile'){
+    const u=sessUser();if(!isStaff(u))return;const nm=D.name.trim();if(nm.length<3)return err('نام را کامل وارد کنید.');u.name=nm;save();toast('ذخیره شد');render();
+  }
+  else if(kind==='adminpw'){
+    const u=sessUser();if(!isStaff(u))return;const e2=m=>{const x=$('#ferr2');if(x)x.textContent=m};
+    if(u.pw!==hashPw(D.old||''))return e2('رمز فعلی درست نیست.');
+    if((D.pw||'').length<6)return e2('رمز جدید حداقل ۶ نویسه باشد.');
+    u.pw=hashPw(D.pw);save();toast('رمز عبور تغییر کرد');render();
+  }
+  else if(kind==='staff'){
+    if(!isOwner())return err('فقط مدیر اصلی می‌تواند ادمین تعریف کند.');
+    const nm=D.name.trim(),un=toEn(D.username||'').replace(/\s/g,'').toLowerCase();
+    if(nm.length<3)return err('نام را کامل وارد کنید.');
+    if(un.length<3)return err('نام کاربری حداقل ۳ نویسه باشد.');
+    const id=f.dataset.id;const other=db.users.find(x=>(x.username.toLowerCase()===un||x.phone===un)&&x.id!==id);
+    if(other)return err('این نام کاربری قبلاً استفاده شده است.');
+    if(!id&&(D.pw||'').length<6)return err('رمز عبور حداقل ۶ نویسه باشد.');
+    if(id&&D.pw&&D.pw.length<6)return err('رمز جدید حداقل ۶ نویسه باشد.');
+    const perms=PERM_TABS().map(([k])=>k).filter(k=>D['p_'+k]);
+    if(!perms.length)return err('حداقل یک بخش را انتخاب کنید.');
+    if(id){const u=db.users.find(x=>x.id===id);if(!u||u.role!=='admin')return err('ادمین پیدا نشد.');Object.assign(u,{name:nm,username:un,perms,disabled:!D.active});if(D.pw)u.pw=hashPw(D.pw)}
+    else db.users.push({id:'u_'+uid(),name:nm,username:un,phone:/^09\d{9}$/.test(un)?un:'',pw:hashPw(D.pw),role:'admin',perms,disabled:!D.active});
+    save();closeModal();render();toast('ذخیره شد');
   }
   else if(kind==='coupon'){
     const code=D.code.trim().toUpperCase();
