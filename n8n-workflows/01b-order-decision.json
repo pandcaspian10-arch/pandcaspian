@@ -1,0 +1,243 @@
+{
+  "name": "زرنگار | ۱ب | تأیید یا رد سفارش توسط مدیر",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zn-order-decision",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "a2631958-5bbe-4b91-a7e3-cb5fcf157097",
+      "name": "دریافت تصمیم مدیر",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5f5ccaf3-a4e1-4637-a11a-add5c7dd2a2f"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({op:\"decideOrder\",code:$json.body.code,decision:$json.body.decision}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "e912af4d-86dc-42fa-ba6b-46770c815fe0",
+      "name": "اعمال تصمیم روی سفارش",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "68cc8b9a-fcd1-494d-9163-b379cea37416",
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "4b3e613a-0c7a-47f2-8c30-3bce84bac024",
+      "name": "تصمیم اعمال شد؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({op:\"handleInbox\",id:$(\"دریافت تصمیم مدیر\").item.json.body.msgId,result:$(\"دریافت تصمیم مدیر\").item.json.body.decision===\"approve\"?\"✅ تأیید شد\":\"❌ رد شد\"}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "55146532-fc47-48cc-b132-987309fbc34d",
+      "name": "ثبت نتیجه در پیام مدیر",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        20
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{ok:true,order:$('اعمال تصمیم روی سفارش').item.json.order}}];"
+      },
+      "id": "72b45816-8b6c-45ad-9f3e-cac98ee7843e",
+      "name": "پاسخ موفق",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{ok:false,error:$('اعمال تصمیم روی سفارش').item.json.error}}];"
+      },
+      "id": "d2662de7-50cb-4c71-ac2f-5da72fa249ce",
+      "name": "پاسخ خطا",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "firstIncomingItem"
+      },
+      "id": "4d5ac2ab-6076-4c5f-8117-277b8d1d8cce",
+      "name": "پاسخ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1340,
+        100
+      ]
+    },
+    {
+      "id": "8467eab0-d27e-43e7-a804-21985ad070cb",
+      "name": "توضیح ورک‌فلو",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -340
+      ],
+      "parameters": {
+        "color": 3,
+        "content": "## ۱ب | تصمیم سفارش (ورک‌فلو کمکی)\n**کمکی برای:** ورک‌فلو «۱ | ثبت سفارش».\n**کار:** وقتی مدیر در کانال روی «تأیید» یا «رد» سفارش می‌زند، این ورک‌فلو اجرا می‌شود. وضعیت سفارش را عوض می‌کند، در حالت رد موجودی را برمی‌گرداند و به مشتری پیام می‌دهد.\n**شروع:** وب‌هوک `zn-order-decision`\n**نکته:** سفارشی که قبلاً تعیین تکلیف شده باشد دوباره تغییر نمی‌کند.",
+        "height": 220,
+        "width": 560
+      }
+    }
+  ],
+  "connections": {
+    "دریافت تصمیم مدیر": {
+      "main": [
+        [
+          {
+            "node": "اعمال تصمیم روی سفارش",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "اعمال تصمیم روی سفارش": {
+      "main": [
+        [
+          {
+            "node": "تصمیم اعمال شد؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تصمیم اعمال شد؟": {
+      "main": [
+        [
+          {
+            "node": "ثبت نتیجه در پیام مدیر",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "پاسخ خطا",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ثبت نتیجه در پیام مدیر": {
+      "main": [
+        [
+          {
+            "node": "پاسخ موفق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "پاسخ موفق": {
+      "main": [
+        [
+          {
+            "node": "پاسخ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "پاسخ خطا": {
+      "main": [
+        [
+          {
+            "node": "پاسخ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true
+  },
+  "active": false
+}

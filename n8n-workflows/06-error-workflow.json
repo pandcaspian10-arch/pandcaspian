@@ -1,0 +1,132 @@
+{
+  "name": "زرنگار | ۶ | Error Workflow مشترک",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2df5c96c-2af4-41e8-a4dc-6840340e98b0",
+      "name": "هنگام خطا در هر ورک‌فلو",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const j=$input.first().json;\nconst wf=j.workflow&&j.workflow.name||'؟';const step=j.execution&&j.execution.lastNodeExecuted||'؟';\nconst msg=(j.execution&&j.execution.error&&j.execution.error.message)||(j.trigger&&j.trigger.error&&j.trigger.error.message)||'خطای نامشخص';\nconst t=new Date().toLocaleString('fa-IR',{timeZone:'Asia/Tehran'});\nreturn [{json:{rec:{op:'addError',wf,step,message:msg,execution:String(j.execution&&j.execution.id||'')},\n msg:{kind:'error',text:`⚠️ خطا در ورک‌فلو\\nنام: ${wf}\\nمرحله: ${step}\\nزمان: ${t}\\nپیام: ${msg}`}}}];"
+      },
+      "id": "f936061e-212e-46a8-913e-c0c479d01336",
+      "name": "ساخت پیام خطا",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.rec) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "e666056e-620c-4ffa-ba8b-748efdccc47b",
+      "name": "ثبت خطا در ذخیره‌گاه",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({op:\"addInbox\",msg:$(\"ساخت پیام خطا\").item.json.msg}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "267d8dee-92e2-49db-8ad9-849fb9940b1e",
+      "name": "ارسال پیام خطا به مدیر",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "d481eb02-a96e-43f4-8f84-50fb8d40fd90",
+      "name": "توضیح ورک‌فلو",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -340
+      ],
+      "parameters": {
+        "color": 2,
+        "content": "## ۶ | Error Workflow مشترک\n**کار:** وقتی در هر ورک‌فلوی دیگر خطای نهایی رخ دهد (بعد از تمام تلاش‌های مجدد)، n8n خودش این ورک‌فلو را اجرا می‌کند. نام ورک‌فلو، مرحله‌ی خراب و متن خطا را ثبت می‌کند و به مدیر اعلان می‌دهد.\n**شروع:** Error Trigger (خودکار؛ در تنظیمات هر ورک‌فلو به‌عنوان Error Workflow انتخاب شده).\n**ورک‌فلوهای متصل:** همه‌ی ورک‌فلوهای ۰ تا ۵.",
+        "height": 210,
+        "width": 560
+      }
+    }
+  ],
+  "connections": {
+    "هنگام خطا در هر ورک‌فلو": {
+      "main": [
+        [
+          {
+            "node": "ساخت پیام خطا",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ساخت پیام خطا": {
+      "main": [
+        [
+          {
+            "node": "ثبت خطا در ذخیره‌گاه",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ثبت خطا در ذخیره‌گاه": {
+      "main": [
+        [
+          {
+            "node": "ارسال پیام خطا به مدیر",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true
+  },
+  "active": false
+}

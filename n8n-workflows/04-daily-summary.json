@@ -1,0 +1,305 @@
+{
+  "name": "زرنگار | ۴ | خلاصه‌ی روزانه برای مدیر",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "440aa37e-40c4-46f5-81d5-7a3992dcfd43",
+      "name": "هر روز ساعت ۲۱:۰۰",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zn-summary",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "180d8539-f780-4458-a93b-42d5b7c2fadb",
+      "name": "اجرای دستی خلاصه",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "45638bfa-7452-4e37-95b0-ea62523644ef"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({op:\"stats\"}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "26f36d44-b248-4f76-bc5b-35c4da35d21e",
+      "name": "محاسبه‌ی آمار امروز",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        120
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsCode": "const fmt=n=>Number(n).toLocaleString('fa-IR');\nconst money=n=>fmt(n)+' تومان';\nconst s=$json;\nreturn [{json:{s,system:\"تو دستیار گزارش‌گیری مدیر فروشگاه هستی. با اعداد داده‌شده یک خلاصه‌ی دقیقاً سه‌جمله‌ای فارسی بنویس.\\nفقط از همان اعداد استفاده کن و عدد جدیدی نساز، گرد نکن و مبلغ را همان‌طور که داده شده بنویس.\\nفقط JSON بنویس: {\\\"summary\\\":\\\"جمله‌ی اول. جمله‌ی دوم. جمله‌ی سوم.\\\"}\",user:JSON.stringify({orders_today:fmt(s.orders),sales_today:money(s.sales),pending_orders:fmt(s.pending)})}}];"
+      },
+      "id": "f5fb6604-16aa-4002-be54-cfc8c04cd116",
+      "name": "آماده‌سازی دستور مدل",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        580,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-5.1"
+        },
+        "operation": "response",
+        "options": {
+          "instructions": "={{ $json.system }}",
+          "maxTokens": 1500,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          },
+          "store": false,
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        },
+        "resource": "text",
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $json.user }}",
+              "role": "user",
+              "type": "text"
+            }
+          ]
+        },
+        "simplify": true
+      },
+      "id": "c94d8e58-2be5-4a4d-b9d0-cec82c4b5f20",
+      "name": "تولید خلاصه با مدل زبانی",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        840,
+        120
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "jsCode": "const j=$json;const typed=[],any=[];\nconst walk=v=>{if(v==null||typeof v==='string')return;if(Array.isArray(v)){v.forEach(walk);return}\n if(typeof v==='object'){\n  if(v.type==='output_text'&&v.text!==undefined&&v.text!==null)typed.push(v.text);\n  else if(typeof v.text==='string')any.push(v.text);\n  if(typeof v.output_text==='string')typed.push(v.output_text);\n  Object.values(v).forEach(walk)}};\nwalk(j);\nlet t=typed[0]??any[0]??(typeof j.content==='string'?j.content:undefined)??(j.message&&j.message.content);\nif(t===undefined||t===null||t==='')throw new Error('پاسخ مدل ساختار نامعتبر داشت');\nif(typeof t==='object')t=JSON.stringify(t);\nreturn [{json:{choices:[{message:{content:t}}]}}];\n"
+      },
+      "id": "b0523fff-5cc9-4084-a5a1-d48a7ad7e656",
+      "name": "نرمال‌سازی خروجی مدل",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        970,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const FA='۰۱۲۳۴۵۶۷۸۹';\nconst toEn=s=>String(s??'').replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));\nconst fmt=n=>Number(n).toLocaleString('fa-IR');\nconst money=n=>fmt(n)+' تومان';\nconst numSet=t=>new Set((toEn(t).match(/\\d[\\d,٬.]*/g)||[]).map(x=>x.replace(/[,٬]/g,'').replace(/\\.$/,'')));\nconst numbersSubset=(t,c)=>{const a=numSet(c);for(const n of numSet(t))if(!a.has(n))return false;return true};\nconst parseJSON=t=>{if(t&&typeof t==='object')return t;const s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('خروجی مدل JSON معتبر نبود');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('خروجی مدل JSON معتبر نبود')}};\nconst llmText=j=>{const m=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(m===undefined||m===null)throw new Error('پاسخ مدل ساختار نامعتبر داشت');return m};\nconst s=$('آماده‌سازی دستور مدل').item.json.s;\nconst fallback=`امروز ${fmt(s.orders)} سفارش ثبت شد. مجموع فروش تأییدشده‌ی امروز ${money(s.sales)} است. در حال حاضر ${fmt(s.pending)} سفارش منتظر تأیید شماست.`;\nlet text,source='llm';\ntry{\n  text=String(parseJSON(llmText($json)).summary||'').trim();\n  const n=text.split(/[.!؟?]+/).map(x=>x.trim()).filter(Boolean).length;\n  if(n!==3)throw new Error('تعداد جمله‌ها سه‌تا نیست');\n  if(!numbersSubset(text,`${s.orders} ${s.sales} ${s.pending}`))throw new Error('عددی خارج از داده در خلاصه آمده');\n}catch(e){text=fallback;source='template ('+e.message+')'}\nreturn [{json:{op:'addSummary',text,stats:s,source}}];"
+      },
+      "id": "03eabf13-1fbb-47f7-aeec-c86c9962d896",
+      "name": "اعتبارسنجی و قالب جایگزین",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "3e4decf6-73e0-4aa5-8fad-091a1a983394",
+      "name": "ذخیره و ارسال خلاصه به مدیر",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        120
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "firstIncomingItem"
+      },
+      "id": "5e607142-342d-4d92-b28d-d331407c002c",
+      "name": "پاسخ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1620,
+        120
+      ]
+    },
+    {
+      "id": "b8ef753e-dd95-448a-b875-426c82833935",
+      "name": "توضیح ورک‌فلو",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -340
+      ],
+      "parameters": {
+        "color": 4,
+        "content": "## ۴ | خلاصه‌ی روزانه برای مدیر\n**کار:** آمار روز را می‌گیرد (تعداد سفارش، مبلغ فروش، سفارش‌های منتظر تأیید) و از مدل زبانی یک خلاصه‌ی دقیقاً سه‌جمله‌ای فارسی می‌خواهد. خروجی در کانال مدیر ذخیره می‌شود.\n**شروع:** هر شب ساعت ۲۱:۰۰ (زمان‌بندی)، یا دکمه‌ی اجرای دستی با وب‌هوک `zn-summary`.\n**نکته:** اگر مدل جمله‌ی اشتباه یا عدد غیرواقعی بنویسد، یک قالب آماده جایگزین می‌شود.",
+        "height": 220,
+        "width": 560
+      }
+    }
+  ],
+  "connections": {
+    "هر روز ساعت ۲۱:۰۰": {
+      "main": [
+        [
+          {
+            "node": "محاسبه‌ی آمار امروز",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "اجرای دستی خلاصه": {
+      "main": [
+        [
+          {
+            "node": "محاسبه‌ی آمار امروز",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "محاسبه‌ی آمار امروز": {
+      "main": [
+        [
+          {
+            "node": "آماده‌سازی دستور مدل",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "آماده‌سازی دستور مدل": {
+      "main": [
+        [
+          {
+            "node": "تولید خلاصه با مدل زبانی",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تولید خلاصه با مدل زبانی": {
+      "main": [
+        [
+          {
+            "node": "نرمال‌سازی خروجی مدل",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "نرمال‌سازی خروجی مدل": {
+      "main": [
+        [
+          {
+            "node": "اعتبارسنجی و قالب جایگزین",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "اعتبارسنجی و قالب جایگزین": {
+      "main": [
+        [
+          {
+            "node": "ذخیره و ارسال خلاصه به مدیر",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ذخیره و ارسال خلاصه به مدیر": {
+      "main": [
+        [
+          {
+            "node": "پاسخ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true
+  },
+  "active": false
+}

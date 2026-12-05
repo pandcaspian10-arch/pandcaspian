@@ -1,0 +1,351 @@
+{
+  "name": "زرنگار | ۳ | تولید متن محصول و تأیید مدیر",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zn-product-text",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "1295b25a-ff3d-4025-a3be-b51caa1867e3",
+      "name": "دریافت درخواست تولید متن",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "fb1b551b-1d66-4db6-a99b-a5964553f4b4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({op:\"getProduct\",pid:$json.body.pid}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "f4391691-4a96-4fcb-863a-f721140301b3",
+      "name": "خواندن مشخصات محصول",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        304,
+        96
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsCode": "const p=$json.product;\nreturn [{json:{system:\"تو نویسنده‌ی برند «زرنگار» هستی. لحن برند: گرم، شاعرانه و بی‌ادعا؛ مخاطب زنان ۲۰ تا ۴۵ ساله که زیورآلات ایرانی می‌خواهند.\\nفقط بر پایه‌ی مشخصات داده‌شده بنویس. ویژگی، جنس، نگین، قیمت، تخفیف یا ضمانتی که در داده نیست نساز.\\nخروجی فقط JSON باشد: {\\\"description\\\":\\\"حداکثر ۸۰ کلمه\\\",\\\"caption\\\":\\\"کپشن کوتاه شبکه‌ی اجتماعی\\\",\\\"hashtags\\\":[\\\"#...\\\",\\\"#...\\\",\\\"#...\\\",\\\"#...\\\",\\\"#...\\\"]}\\nدقیقاً ۵ هشتگ بده.\",user:JSON.stringify({name:p.name,category:p.category,material:p.material,stone:p.stone,desc:p.desc})}}];"
+      },
+      "id": "1dcbbbe8-e8bc-4a3c-b51c-d8cf1eea4b0a",
+      "name": "آماده‌سازی دستور مدل",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-5.1"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $json.user }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "={{ $json.system }}",
+          "maxTokens": 1500,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          },
+          "store": false,
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "id": "47f7960e-2070-48fb-8747-cf678d847b67",
+      "name": "تولید متن با مدل زبانی",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        704,
+        -112
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "jsCode": "const j=$json;const typed=[],any=[];\nconst walk=v=>{if(v==null||typeof v==='string')return;if(Array.isArray(v)){v.forEach(walk);return}\n if(typeof v==='object'){\n  if(v.type==='output_text'&&v.text!==undefined&&v.text!==null)typed.push(v.text);\n  else if(typeof v.text==='string')any.push(v.text);\n  if(typeof v.output_text==='string')typed.push(v.output_text);\n  Object.values(v).forEach(walk)}};\nwalk(j);\nlet t=typed[0]??any[0]??(typeof j.content==='string'?j.content:undefined)??(j.message&&j.message.content);\nif(t===undefined||t===null||t==='')throw new Error('پاسخ مدل ساختار نامعتبر داشت');\nif(typeof t==='object')t=JSON.stringify(t);\nreturn [{json:{choices:[{message:{content:t}}]}}];\n"
+      },
+      "id": "27545a3c-3a83-4b8e-9088-6dfb855da49f",
+      "name": "نرمال‌سازی خروجی مدل",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const parseJSON=t=>{if(t&&typeof t==='object')return t;const s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('خروجی مدل JSON معتبر نبود');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('خروجی مدل JSON معتبر نبود')}};\nconst llmText=j=>{const m=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(m===undefined||m===null)throw new Error('پاسخ مدل ساختار نامعتبر داشت');return m};\nconst countWords=s=>String(s).trim().split(/\\s+/).filter(Boolean).length;\nconst j=parseJSON(llmText($json));\nif(typeof j.description!=='string'||typeof j.caption!=='string'||!Array.isArray(j.hashtags))throw new Error('ساختار خروجی نامعتبر است');\nif(countWords(j.description)>80)throw new Error('توضیح بیشتر از ۸۰ کلمه است');\nif(!j.caption.trim())throw new Error('کپشن خالی است');\nif(j.hashtags.length!==5||!j.hashtags.every(h=>typeof h==='string'&&h.startsWith('#')))throw new Error('هشتگ‌ها باید دقیقاً ۵ مورد و با # شروع شوند');\nconst pid=$('دریافت درخواست تولید متن').item.json.body.pid;const p=$('خواندن مشخصات محصول').item.json.product;\nconst draft={description:j.description.trim(),caption:j.caption.trim(),hashtags:j.hashtags.map(h=>h.replace(/\\s/g,'_'))};\nreturn [{json:{pid,name:p.name,draft}}];"
+      },
+      "id": "d084fd28-f7af-43f5-9de8-21ddee78f189",
+      "name": "اعتبارسنجی خروجی",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({op:\"setDraft\",pid:$json.pid,draft:$json.draft}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "3b29a119-22d2-4a6b-b11a-c6e2305e6258",
+      "name": "ذخیره‌ی پیش‌نویس متن",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        96
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsCode": "const v=$('اعتبارسنجی خروجی').item.json;const t=v.draft;\nreturn [{json:{msg:{kind:'ptext',ref:v.pid,text:`✍️ متن پیشنهادی برای «${v.name}»\\n\\nتوضیح:\\n${t.description}\\n\\nکپشن:\\n${t.caption}\\n\\n${t.hashtags.join(' ')}`,buttons:[{id:'approve',label:'✅ تأیید و ذخیره',cls:''},{id:'reject',label:'❌ رد',cls:'bad'}]}}}];"
+      },
+      "id": "ce754f6c-74aa-40f6-91f5-ac2076b3f2f5",
+      "name": "ساخت پیام مدیر",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({op:\"addInbox\",msg:$json.msg}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "c5d4d83b-2535-4776-a2ba-84460c67ac9a",
+      "name": "ارسال متن به مدیر",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1856,
+        96
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{ok:true,draft:$('اعتبارسنجی خروجی').item.json.draft}}];"
+      },
+      "id": "b1ce2bce-e547-4ade-9f62-617cdf204e82",
+      "name": "نتیجه",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2128,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "6701a9a7-8102-4bf2-b168-9b2c763e24fb",
+      "name": "پاسخ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2384,
+        96
+      ]
+    },
+    {
+      "id": "1f57b389-b38d-494d-a942-e74ed3b0b4fb",
+      "name": "توضیح ورک‌فلو",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -340
+      ],
+      "parameters": {
+        "color": 4,
+        "content": "## ۳ | تولید متن محصول با تأیید مدیر\n**کار:** مشخصات محصول را می‌خواند و از مدل زبانی یک توضیح (حداکثر ۸۰ کلمه)، یک کپشن و دقیقاً ۵ هشتگ با لحن برند می‌خواهد. خروجی بررسی می‌شود و به‌صورت پیش‌نویس برای مدیر می‌رود.\n**شروع:** وب‌هوک `zn-product-text`\n**نکته:** متن فقط بعد از تأیید مدیر روی صفحه‌ی محصول نمایش داده می‌شود.\n**ورک‌فلو کمکی:** «۳ب تصمیم متن» دکمه‌های مدیر را پردازش می‌کند.",
+        "height": 230,
+        "width": 560
+      }
+    }
+  ],
+  "connections": {
+    "دریافت درخواست تولید متن": {
+      "main": [
+        [
+          {
+            "node": "خواندن مشخصات محصول",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "خواندن مشخصات محصول": {
+      "main": [
+        [
+          {
+            "node": "آماده‌سازی دستور مدل",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "آماده‌سازی دستور مدل": {
+      "main": [
+        [
+          {
+            "node": "تولید متن با مدل زبانی",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تولید متن با مدل زبانی": {
+      "main": [
+        [
+          {
+            "node": "نرمال‌سازی خروجی مدل",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "نرمال‌سازی خروجی مدل": {
+      "main": [
+        [
+          {
+            "node": "اعتبارسنجی خروجی",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "اعتبارسنجی خروجی": {
+      "main": [
+        [
+          {
+            "node": "ذخیره‌ی پیش‌نویس متن",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ذخیره‌ی پیش‌نویس متن": {
+      "main": [
+        [
+          {
+            "node": "ساخت پیام مدیر",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ساخت پیام مدیر": {
+      "main": [
+        [
+          {
+            "node": "ارسال متن به مدیر",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ارسال متن به مدیر": {
+      "main": [
+        [
+          {
+            "node": "نتیجه",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "نتیجه": {
+      "main": [
+        [
+          {
+            "node": "پاسخ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true
+  },
+  "active": false
+}

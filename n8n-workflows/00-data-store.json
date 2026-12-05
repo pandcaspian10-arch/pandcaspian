@@ -1,0 +1,238 @@
+{
+ "name": "زرنگار | ۰ | ذخیره‌گاه داده",
+ "nodes": [
+  {
+   "id": "b053d9e7-c01a-4c97-aa8e-e0cc96558d42",
+   "name": "دریافت درخواست ذخیره‌گاه",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "zn-db",
+    "responseMode": "responseNode",
+    "options": {
+     "allowedOrigins": "*"
+    }
+   }
+  },
+  {
+   "id": "8669127e-e02c-4e62-9cdf-402bfffae1ce",
+   "name": "خواندن جدول ذخیره‌گاه",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    260,
+    0
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "xF6CH3uzuXkvS4I2"
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "883da810-78b4-416f-8b2c-0c3051fca70c",
+   "name": "اجرای عملیات داده",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    520,
+    0
+   ],
+   "parameters": {
+    "jsCode": "const FA='۰۱۲۳۴۵۶۷۸۹';\nconst toEn=s=>String(s??'').replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));\nconst fmt=n=>Number(n).toLocaleString('fa-IR');\nconst money=n=>fmt(n)+' تومان';\nconst rows=$input.all().map(i=>i.json).filter(r=>r&&r.coll&&r.json);\nconst COLS=['products','orders','inbox','errors','tickets','summaries','faq','notifications','coupons'];\nconst asc=['products','faq','coupons'];\nconst db={};COLS.forEach(c=>{db[c]=[]});\nconst snap={};const tsOf={};\nfor(const r of rows){if(!db[r.coll])continue;let o;try{o=JSON.parse(r.json)}catch(e){continue}db[r.coll].push({o,ts:Number(r.ts)||0});snap[r.coll+'|'+r.rkey]=r.json;tsOf[r.coll+'|'+r.rkey]=Number(r.ts)||0}\nconst keyOf={products:x=>x.id,faq:x=>x.id,orders:x=>x.code,inbox:x=>x.id,errors:x=>x.id,tickets:x=>x.id,summaries:x=>x.id,notifications:x=>x.id,coupons:x=>x.code};\nCOLS.forEach(c=>{db[c].sort((a,b)=>asc.includes(c)?a.ts-b.ts:b.ts-a.ts);db[c]=db[c].map(x=>x.o)});\nconst b=$('دریافت درخواست ذخیره‌گاه').first().json.body||{};\nconst op=b.op;const now=Date.now();\nconst uid=()=>now.toString(36)+Math.random().toString(36).slice(2,8);\nconst ST={pending:'در انتظار تأیید مدیر',approved:'تأیید شده',rejected:'رد شده',shipped:'ارسال شده',delivered:'تحویل داده شده'};\nconst makeCode=()=>{const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(let k=0;k<30;k++){let c='ZN-';for(let i=0;i<6;i++)c+=al[Math.floor(Math.random()*al.length)];if(!db.orders.some(o=>o.code===c))return c}throw new Error('ساخت کد یکتا ممکن نشد')};\nconst notify=(o,text)=>{db.notifications.unshift({id:uid(),code:o.code,phone:o.phone,text,time:now});if(db.notifications.length>300)db.notifications.length=300;o.history.push({t:now,status:o.status,text})};\nconst pushInbox=m=>{const msg={id:uid(),time:now,handled:false,...m};db.inbox.unshift(msg);if(db.inbox.length>300)db.inbox.length=300;return msg};\nconst restore=o=>{o.items.forEach(l=>{const p=db.products.find(p=>p.id===l.id);if(p)p.stock+=l.qty});if(o.coupon){const cp=db.coupons.find(x=>x.code===o.coupon);if(cp&&cp.used>0)cp.used--}};\nlet out;\nswitch(op){\n case 'ping': out={ok:true,products:db.products.length,orders:db.orders.length,faq:db.faq.length};break;\n case 'reset': {const keep=b.keepCatalog;db.orders=[];db.inbox=[];db.errors=[];db.tickets=[];db.summaries=[];db.notifications=[];if(!keep){db.products=[];db.faq=[]}out={ok:true};break}\n case 'state': out={ok:true,products:db.products,orders:db.orders.slice(0,300),inbox:db.inbox.slice(0,150),errors:db.errors.slice(0,100),tickets:db.tickets.slice(0,100),summaries:db.summaries.slice(0,30),notifications:db.notifications.slice(0,100),faq:db.faq,coupons:db.coupons};break;\n case 'setProducts': {\n   if(b.force||!db.products.length)db.products=(b.products||[]).map(p=>({...p}));\n   else for(const p of b.products||[]){if(!db.products.some(x=>x.id===p.id))db.products.push({...p})}\n   out={ok:true,count:db.products.length};break}\n case 'upsertProduct': {const p=b.product;const i=db.products.findIndex(x=>x.id===p.id);if(i<0)db.products.push({...p});else db.products[i]={...db.products[i],...p};out={ok:true};break}\n case 'deleteProduct': db.products=db.products.filter(p=>p.id!==b.id);out={ok:true};break;\n case 'getProducts': out={ok:true,products:db.products};break;\n case 'getProduct': {const p=db.products.find(x=>x.id===b.pid);if(!p)throw new Error('محصول پیدا نشد');out={ok:true,product:p};break}\n case 'setFaq': db.faq=(b.faq||[]).map(f=>({...f}));out={ok:true,count:db.faq.length};break;\n case 'upsertCoupon': {const c0=b.coupon||{};const code=String(c0.code||'').trim().toUpperCase();if(!/^[A-Z0-9_-]{3,20}$/.test(code))throw new Error('کد کوپن نامعتبر');const i=db.coupons.findIndex(x=>x.code===code);const rec={code,type:c0.type==='fixed'?'fixed':'percent',value:Number(c0.value)||0,min:Number(c0.min)||0,max:Number(c0.max)||0,expires:Number(c0.expires)||0,active:c0.active!==false,used:i<0?0:(db.coupons[i].used||0)};if(i<0)db.coupons.push(rec);else db.coupons[i]=rec;out={ok:true};break}\n case 'deleteCoupon': db.coupons=db.coupons.filter(x=>x.code!==String(b.code||'').toUpperCase());out={ok:true};break;\n case 'getFaq': out={ok:true,faq:db.faq};break;\n case 'addOrder': {\n   const o=b.order||{};\n   if(o.token){const d=db.orders.find(x=>x.token===o.token);if(d){out={ok:true,duplicate:true,order:d};break}}\n   const errors={};const rows=[];\n   for(const it of o.items||[]){const q=Number(it.qty);if(!Number.isInteger(q)||q<1||q>10){errors.items='تعداد هر محصول باید عددی بین ۱ تا ۱۰ باشد.';break}rows.push({id:it.id,qty:q,size:String(it.size||'')})}\n   const lines=[];let total=0;const used={};\n   if(!errors.items)for(const r of rows){\n     const pr=db.products.find(x=>x.id===r.id);\n     if(!pr){errors.items='یکی از محصولات سبد دیگر در فروشگاه نیست.';break}\n     const hasSz=!!(pr.sizes&&pr.sizes.length);\n     if(hasSz&&!pr.sizes.includes(r.size)){errors.items=`${pr.sizeLabel||'اندازه'} «${pr.name}» را انتخاب کنید.`;break}\n     used[pr.id]=(used[pr.id]||0)+r.qty;\n     if(used[pr.id]>10){errors.items=`تعداد «${pr.name}» باید عددی بین ۱ تا ۱۰ باشد.`;break}\n     if(used[pr.id]>pr.stock){errors.items=`موجودی «${pr.name}» کافی نیست (موجودی: ${fmt(pr.stock)}).`;break}\n     const sz=hasSz?r.size:'';const ex=lines.find(l=>l.id===pr.id&&l.size===sz);\n     if(ex)ex.qty+=r.qty;else lines.push({id:pr.id,name:pr.name,price:pr.price,qty:r.qty,size:sz});\n     total+=pr.price*r.qty;\n   }\n   if(!errors.items&&!(total>0))errors.items='مبلغ سفارش نامعتبر است.';\n   let discount=0,couponCode='';const cc=String(o.coupon||'').trim().toUpperCase();\n   if(cc&&!errors.items){const cp=db.coupons.find(x=>x.code===cc);\n     if(!cp||!cp.active)errors.coupon='کد تخفیف نامعتبر است.';\n     else if(cp.expires&&cp.expires<now)errors.coupon='مهلت این کد تخفیف تمام شده است.';\n     else if(cp.max&&(cp.used||0)>=cp.max)errors.coupon='ظرفیت استفاده از این کد تخفیف تمام شده است.';\n     else if(cp.min&&total<cp.min)errors.coupon='حداقل مبلغ سفارش برای این کد '+money(cp.min)+' است.';\n     else{discount=cp.type==='fixed'?cp.value:Math.floor(total*cp.value/100);discount=Math.max(0,Math.min(discount,total-1));couponCode=cp.code;cp.used=(cp.used||0)+1}}\n   if(Object.keys(errors).length){out={ok:false,errors};break}\n   const code=makeCode();\n   const order={code,token:o.token||'',userId:o.userId||'',name:o.name,phone:o.phone,address:o.address,note:o.note||'',items:lines,subtotal:total,discount,coupon:couponCode,total:total-discount,status:'pending',createdAt:now,history:[{t:now,status:'pending',text:'سفارش ثبت شد و منتظر تأیید مدیر است.'}]};\n   lines.forEach(l=>{db.products.find(p=>p.id===l.id).stock-=l.qty});\n   db.orders.unshift(order);out={ok:true,order};break}\n case 'findOrder': {\n   const code=String(b.code||'').toUpperCase(),ph=toEn(b.phone||'').replace(/[\\s-]/g,'');\n   if(!code||!ph){out={ok:true,missing:true};break}\n   const o=db.orders.find(x=>x.code===code&&x.phone===ph);\n   out=o?{ok:true,found:true,order:{code:o.code,status:o.status,total:o.total,createdAt:o.createdAt}}:{ok:true,found:false};break}\n case 'decideOrder': {\n   const o=db.orders.find(x=>x.code===b.code);\n   if(!o){out={ok:false,error:'سفارش پیدا نشد'};break}\n   if(o.status!=='pending'){out={ok:false,error:'این سفارش قبلاً تعیین تکلیف شده است'};break}\n   if(b.decision==='approve'){o.status='approved';notify(o,`سفارش ${o.code} تأیید شد و به‌زودی آماده‌ی ارسال می‌شود.`)}\n   else{o.status='rejected';restore(o);notify(o,`متأسفیم؛ سفارش ${o.code} تأیید نشد. برای اطلاعات بیشتر با پشتیبانی تماس بگیرید.`)}\n   out={ok:true,order:o};break}\n case 'setOrderStatus': {\n   const o=db.orders.find(x=>x.code===b.code);if(!o||!ST[b.status]){out={ok:false,error:'سفارش یا وضعیت نامعتبر'};break}\n   if(b.status==='rejected'&&o.status!=='rejected')restore(o);\n   o.status=b.status;notify(o,`وضعیت سفارش ${o.code}: ${ST[b.status]}`);out={ok:true,order:o};break}\n case 'addInbox': out={ok:true,msg:pushInbox(b.msg)};break;\n case 'handleInbox': {const m=db.inbox.find(x=>x.id===b.id);if(m){m.handled=true;m.result=b.result||''}out={ok:true};break}\n case 'addError': {const rec={id:uid(),time:now,wf:b.wf,step:b.step,message:b.message,execution:b.execution||''};db.errors.unshift(rec);if(db.errors.length>100)db.errors.length=100;out={ok:true,rec};break}\n case 'addTicket': {\n   const t={id:uid(),time:now,cat:b.cat,text:b.text};db.tickets.unshift(t);\n   pushInbox({kind:'ticket',text:`📨 پیام ارجاع‌شده (${b.catLabel})\\n«${b.text}»\\nعلت ارجاع: ${b.why}`});out={ok:true,ticket:t};break}\n case 'setDraft': {const p=db.products.find(x=>x.id===b.pid);if(!p)throw new Error('محصول پیدا نشد');p.draftText=b.draft;p.textStatus='pending';out={ok:true};break}\n case 'decideText': {\n   const p=db.products.find(x=>x.id===b.pid);if(!p){out={ok:false,error:'محصول پیدا نشد'};break}\n   if(!p.draftText){out={ok:false,error:'پیش‌نویسی وجود ندارد'};break}\n   if(b.decision==='approve'){p.aiText={...p.draftText,approvedAt:now};p.textStatus='approved'}else p.textStatus='rejected';\n   delete p.draftText;out={ok:true,product:p};break}\n case 'stats': {\n   const d0=new Date();d0.setHours(0,0,0,0);const today=db.orders.filter(o=>o.createdAt>=d0.getTime());\n   const sold=today.filter(o=>['approved','shipped','delivered'].includes(o.status));\n   out={ok:true,orders:today.length,sales:sold.reduce((s,o)=>s+o.total,0),pending:db.orders.filter(o=>o.status==='pending').length};break}\n case 'addSummary': {\n   const r={id:uid(),time:now,text:b.text,stats:b.stats,source:b.source||''};db.summaries.unshift(r);if(db.summaries.length>60)db.summaries.length=60;\n   pushInbox({kind:'summary',text:`📊 خلاصه‌ی امروز\\n${b.text}\\n\\nسفارش‌های امروز: ${fmt(b.stats.orders)} | فروش: ${money(b.stats.sales)} | تأییدنشده: ${fmt(b.stats.pending)}`});out={ok:true,rec:r};break}\n default: throw new Error('عملیات نامعتبر: '+op);\n}\n\nconst writes=[];let seq=0;const seen={};\nfor(const c of COLS){db[c].forEach((x,i)=>{const k=c+'|'+keyOf[c](x);seen[k]=1;const js=JSON.stringify(x);if(snap[k]===js)return;const isNew=!(k in tsOf);const ts=asc.includes(c)?i:(isNew?now*1000+(seq++):tsOf[k]);writes.push({coll:c,rkey:String(keyOf[c](x)),json:js,ts})})}\nfor(const k in snap){if(!seen[k]){const p=k.split('|');writes.push({coll:p[0],rkey:p.slice(1).join('|'),json:'-',ts:tsOf[k]})}}\nif(!writes.length)return [{json:{skip:true,response:out}}];\nreturn writes.map(w=>({json:{skip:false,coll:w.coll,rkey:w.rkey,json:w.json,ts:w.ts,response:out}}));"
+   }
+  },
+  {
+   "id": "9d9b43dd-4407-4685-b743-4c96fb3826d6",
+   "name": "نیازی به نوشتن نیست؟",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    780,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "skip-cond",
+       "leftValue": "={{ $json.skip }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "ba33d577-cbcb-4411-859b-276a9b483a2a",
+   "name": "ذخیره‌ی رکورد در جدول",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1040,
+    120
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "xF6CH3uzuXkvS4I2"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "coll",
+       "condition": "eq",
+       "keyValue": "={{ $json.coll }}"
+      },
+      {
+       "keyName": "rkey",
+       "condition": "eq",
+       "keyValue": "={{ $json.rkey }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "coll": "={{ $json.coll }}",
+      "rkey": "={{ $json.rkey }}",
+      "json": "={{ $json.json }}",
+      "ts": "={{ $json.ts }}"
+     },
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "d10eae92-dd8f-4f1d-8df6-b31badf122c1",
+   "name": "پاسخ",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    1300,
+    0
+   ],
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify($('اجرای عملیات داده').first().json.response) }}",
+    "options": {
+     "responseCode": 200
+    }
+   },
+   "executeOnce": true
+  },
+  {
+   "id": "895f7700-daaf-4ec3-8a52-2cebb13fe491",
+   "name": "Sticky Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    100,
+    320
+   ],
+   "parameters": {
+    "content": "## ۰ | ذخیره‌گاه داده (ورک‌فلو کمکی)\n**کمکی برای:** همه‌ی ورک‌فلوهای دیگر و خود سایت.\n**کار:** پایگاه داده‌ی مشترک پروژه است. محصولات، سفارش‌ها، پیام‌های کانال مدیر، پرسش‌وپاسخ‌ها، خطاها و خلاصه‌ها را نگه می‌دارد. بقیه با فرستادن یک عملیات (مثل ثبت سفارش یا خواندن محصولات) از آن می‌خوانند و در آن می‌نویسند.\n**شروع:** وب‌هوک `zn-db`\n**نکته:** داده در جدول `zn_store` (Data Table خود n8n) ذخیره می‌شود و بعد از هر اجرا می‌ماند.",
+    "color": 3
+   }
+  }
+ ],
+ "connections": {
+  "دریافت درخواست ذخیره‌گاه": {
+   "main": [
+    [
+     {
+      "node": "خواندن جدول ذخیره‌گاه",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "خواندن جدول ذخیره‌گاه": {
+   "main": [
+    [
+     {
+      "node": "اجرای عملیات داده",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "اجرای عملیات داده": {
+   "main": [
+    [
+     {
+      "node": "نیازی به نوشتن نیست؟",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "نیازی به نوشتن نیست؟": {
+   "main": [
+    [
+     {
+      "node": "پاسخ",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ذخیره‌ی رکورد در جدول",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "ذخیره‌ی رکورد در جدول": {
+   "main": [
+    [
+     {
+      "node": "پاسخ",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "timezone": "Asia/Tehran",
+  "executionOrder": "v1"
+ },
+ "active": false
+}

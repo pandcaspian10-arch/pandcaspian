@@ -1,0 +1,715 @@
+{
+ "name": "زرنگار | ۲ | پشتیبانی مشتری",
+ "nodes": [
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "zn-support",
+    "responseMode": "responseNode",
+    "options": {
+     "allowedOrigins": "*"
+    }
+   },
+   "id": "2b6389e6-d758-4ca9-90ec-25c2dc30cdf8",
+   "name": "دریافت پیام مشتری",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "8d232569-ef2a-4ce4-bd81-550e8c57a95f"
+  },
+  {
+   "parameters": {
+    "jsCode": "const b=$input.first().json.body||{};const text=String(b.text||'').trim().slice(0,500);\nif(!text)throw new Error('پیام خالی است');\nreturn [{json:{text,system:\"تو دسته‌بند پیام‌های پشتیبانی فروشگاه زیورآلات «زرنگار» هستی.\\nهر پیام را فقط در یکی از این برچسب‌ها قرار بده:\\norder_status = پرسش درباره‌ی وضعیت یا پیگیری سفارش\\nproduct_question = پرسش درباره‌ی محصول، ارسال، پرداخت یا نگهداری\\nreferral = درخواست مرجوعی، تعویض یا لغو\\ncomplaint = شکایت یا نارضایتی\\nother = هر چیز دیگر\\nفقط یک JSON بنویس و هیچ متن دیگری نیاور: {\\\"category\\\":\\\"...\\\"}\",user:text}}];"
+   },
+   "id": "6ae5f2b0-4131-4a7f-87c5-0dd98e1a4425",
+   "name": "آماده‌سازی دسته‌بندی",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    300,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "modelId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "gpt-5.1"
+    },
+    "operation": "response",
+    "options": {
+     "instructions": "={{ $json.system }}",
+     "maxTokens": 1500,
+     "reasoning": {
+      "reasoningOptions": {
+       "effort": "low",
+       "summary": "none"
+      }
+     },
+     "store": false,
+     "textFormat": {
+      "textOptions": {
+       "type": "json_object"
+      }
+     }
+    },
+    "resource": "text",
+    "responses": {
+     "values": [
+      {
+       "content": "={{ $json.user }}",
+       "role": "user",
+       "type": "text"
+      }
+     ]
+    },
+    "simplify": true
+   },
+   "id": "b4668d2e-cc8d-4c91-92db-0ff5cf7b2de9",
+   "name": "دسته‌بندی پیام با مدل زبانی",
+   "type": "@n8n/n8n-nodes-langchain.openAi",
+   "typeVersion": 2.3,
+   "position": [
+    560,
+    100
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1500
+  },
+  {
+   "parameters": {
+    "jsCode": "const j=$json;const typed=[],any=[];\nconst walk=v=>{if(v==null||typeof v==='string')return;if(Array.isArray(v)){v.forEach(walk);return}\n if(typeof v==='object'){\n  if(v.type==='output_text'&&v.text!==undefined&&v.text!==null)typed.push(v.text);\n  else if(typeof v.text==='string')any.push(v.text);\n  if(typeof v.output_text==='string')typed.push(v.output_text);\n  Object.values(v).forEach(walk)}};\nwalk(j);\nlet t=typed[0]??any[0]??(typeof j.content==='string'?j.content:undefined)??(j.message&&j.message.content);\nif(t===undefined||t===null||t==='')throw new Error('پاسخ مدل ساختار نامعتبر داشت');\nif(typeof t==='object')t=JSON.stringify(t);\nreturn [{json:{choices:[{message:{content:t}}]}}];\n"
+   },
+   "id": "40fe85b4-6adf-4948-8d7c-7b8d92a7a1c9",
+   "name": "نرمال‌سازی خروجی ۱",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    690,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const parseJSON=t=>{if(t&&typeof t==='object')return t;const s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('خروجی مدل JSON معتبر نبود');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('خروجی مدل JSON معتبر نبود')}};\nconst llmText=j=>{const m=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(m===undefined||m===null)throw new Error('پاسخ مدل ساختار نامعتبر داشت');return m};\nconst text=$('آماده‌سازی دسته‌بندی').item.json.text;\nconst CAT={order_status:'وضعیت سفارش',product_question:'پرسش درباره‌ی محصول',referral:'مرجوعی',complaint:'شکایت',other:'سایر'};\nconst c=parseJSON(llmText($json)).category;\nif(!CAT[c])throw new Error('دسته‌ی نامعتبر از مدل: '+c);\nconst route=c==='order_status'?'order_status':c==='product_question'?'faq':'refer';\nreturn [{json:{text,category:c,catLabel:CAT[c],route}}];"
+   },
+   "id": "d7c1f912-fc2c-4a3e-a279-85b59dd9abac",
+   "name": "بررسی دسته‌ی مدل",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    820,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "a9f60b38-452b-411f-abde-18029e4280a2",
+       "leftValue": "={{ $json.route === \"order_status\" }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "0de13288-3777-41ac-8b3f-e7bc286585dd",
+   "name": "پیگیری سفارش است؟",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1080,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const FA='۰۱۲۳۴۵۶۷۸۹';\nconst toEn=s=>String(s??'').replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));\nconst t=toEn($json.text);const code=(t.toUpperCase().match(/ZN-[A-Z0-9]{6}/)||[''])[0];const ph=(t.replace(/[\\s-]/g,'').match(/09\\d{9}/)||[''])[0];\nreturn [{json:{category:'order_status',code,phone:ph}}];"
+   },
+   "id": "2f9a4236-2ac6-469c-9985-3ecf30850e03",
+   "name": "استخراج کد و موبایل",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1340,
+    -120
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({op:\"findOrder\",code:$(\"استخراج کد و موبایل\").item.json.code,phone:$(\"استخراج کد و موبایل\").item.json.phone}) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "id": "f8f3eb5d-65a0-4c61-9d7a-a25a4dd0711e",
+   "name": "جست‌وجوی سفارش با کد و موبایل",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1600,
+    -120
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1000
+  },
+  {
+   "parameters": {
+    "jsCode": "const fmt=n=>Number(n).toLocaleString('fa-IR');\nconst money=n=>fmt(n)+' تومان';\nconst ST={pending:'در انتظار تأیید مدیر',approved:'تأیید شده',rejected:'رد شده',shipped:'ارسال شده',delivered:'تحویل داده شده'};\nconst r=$json;const ex=$('استخراج کد و موبایل').item.json;\nlet reply;\nif(r.missing)reply='برای پیگیری سفارش، لطفاً «کد سفارش» (مثل ZN-AB12CD) و «شماره‌ی موبایل ثبت‌شده» را در یک پیام بنویسید.';\nelse if(!r.found)reply='سفارشی با این کد و شماره‌ی موبایل پیدا نشد. لطفاً دوباره بررسی کنید.';\nelse{const o=r.order;reply=`سفارش ${o.code} در وضعیت «${ST[o.status]}» است.\\nمبلغ سفارش: ${money(o.total)}\\nتاریخ ثبت: ${new Date(o.createdAt).toLocaleString('fa-IR')}`}\nreturn [{json:{category:'order_status',referred:false,reply}}];"
+   },
+   "id": "2a134e13-bb24-4e4e-bdf2-2b0f1c7b8626",
+   "name": "پاسخ وضعیت سفارش",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1860,
+    -120
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "91ef02de-cda6-433c-aa99-002adb2ee7a9",
+       "leftValue": "={{ $json.route === \"faq\" }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "adec5ac2-cbd2-4e08-9213-5be45f3b64ec",
+   "name": "پرسش درباره‌ی محصول است؟",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1340,
+    220
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({op:\"getFaq\"}) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "id": "62d02062-2829-4448-91ea-00084f93e9ad",
+   "name": "خواندن پایگاه دانش FAQ",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1600,
+    80
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1000
+  },
+  {
+   "parameters": {
+    "jsCode": "const SALES=['f1','f2','f11','f12','f13','f14','f15','f16','f17','f18'];const secOf=f=>f.section==='sales'||f.section==='support'?f.section:(SALES.includes(f.id)?'sales':'support');const faq=($json.faq||[]).filter(f=>secOf(f)==='support');const text=$('بررسی دسته‌ی مدل').item.json.text;\nconst sys=\"تو فقط یک انتخاب‌گر هستی و خودت هیچ پاسخی نمی‌نویسی.\\nفهرست پرسش‌های ثبت‌شده‌ی فروشگاه در ادامه آمده است. اگر پرسش مشتری دقیقاً با یکی از آن‌ها هم‌معنی است، شناسه‌ی آن را بده.\\nاگر هیچ‌کدام مناسب نیست، faq_id را null بگذار. هرگز قیمت، زمان تحویل یا موجودی از خودت نساز.\\nفقط JSON بنویس: {\\\"faq_id\\\":\\\"f3\\\"} یا {\\\"faq_id\\\":null}\"+'\\n\\nفهرست:\\n'+faq.map(f=>f.id+': '+f.q).join('\\n')+'\\n\\nپرسش مشتری: '+text;\nreturn [{json:{system:sys,user:text,faq}}];"
+   },
+   "id": "e0122fe0-1b0f-45bd-82b0-f49442119f28",
+   "name": "آماده‌سازی انتخاب پاسخ",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1860,
+    80
+   ]
+  },
+  {
+   "parameters": {
+    "modelId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "gpt-5.1"
+    },
+    "operation": "response",
+    "options": {
+     "instructions": "={{ $json.system }}",
+     "maxTokens": 1500,
+     "reasoning": {
+      "reasoningOptions": {
+       "effort": "low",
+       "summary": "none"
+      }
+     },
+     "store": false,
+     "textFormat": {
+      "textOptions": {
+       "type": "json_object"
+      }
+     }
+    },
+    "resource": "text",
+    "responses": {
+     "values": [
+      {
+       "content": "={{ $json.user }}",
+       "role": "user",
+       "type": "text"
+      }
+     ]
+    },
+    "simplify": true
+   },
+   "id": "dbef90e3-74e3-42dd-b991-52084f6d5785",
+   "name": "انتخاب پرسش مشابه با مدل زبانی",
+   "type": "@n8n/n8n-nodes-langchain.openAi",
+   "typeVersion": 2.3,
+   "position": [
+    2120,
+    80
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1500
+  },
+  {
+   "parameters": {
+    "jsCode": "const j=$json;const typed=[],any=[];\nconst walk=v=>{if(v==null||typeof v==='string')return;if(Array.isArray(v)){v.forEach(walk);return}\n if(typeof v==='object'){\n  if(v.type==='output_text'&&v.text!==undefined&&v.text!==null)typed.push(v.text);\n  else if(typeof v.text==='string')any.push(v.text);\n  if(typeof v.output_text==='string')typed.push(v.output_text);\n  Object.values(v).forEach(walk)}};\nwalk(j);\nlet t=typed[0]??any[0]??(typeof j.content==='string'?j.content:undefined)??(j.message&&j.message.content);\nif(t===undefined||t===null||t==='')throw new Error('پاسخ مدل ساختار نامعتبر داشت');\nif(typeof t==='object')t=JSON.stringify(t);\nreturn [{json:{choices:[{message:{content:t}}]}}];\n"
+   },
+   "id": "82ce3748-a320-4a2a-ba7f-dafe8730e158",
+   "name": "نرمال‌سازی خروجی ۲",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2250,
+    80
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const parseJSON=t=>{if(t&&typeof t==='object')return t;const s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('خروجی مدل JSON معتبر نبود');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('خروجی مدل JSON معتبر نبود')}};\nconst llmText=j=>{const m=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(m===undefined||m===null)throw new Error('پاسخ مدل ساختار نامعتبر داشت');return m};\nconst faq=$('آماده‌سازی انتخاب پاسخ').item.json.faq;\nconst id=parseJSON(llmText($json)).faq_id;\nif(id!==null&&id!==undefined&&!faq.some(f=>f.id===id))throw new Error('شناسه‌ی نامعتبر از مدل: '+id);\nconst f=id?faq.find(x=>x.id===id):null;\nreturn [{json:{found:!!f,faqId:id||null,reply:f?f.a:''}}];"
+   },
+   "id": "5148a789-8477-4096-afbf-5229b43e0561",
+   "name": "بررسی شناسه‌ی انتخاب‌شده",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2380,
+    80
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "2842844b-bc66-4908-902d-feb8ec031262",
+       "leftValue": "={{ $json.found }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "cfa47398-e509-4052-9bd1-9226ac877cfc",
+   "name": "پاسخ در FAQ بود؟",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2640,
+    80
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const j=$json;return [{json:{category:'product_question',referred:false,faqId:j.faqId,reply:j.reply}}];"
+   },
+   "id": "6566e538-9754-4a4f-8fab-e685f3ca7dbd",
+   "name": "پاسخ از FAQ",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2900,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const c=$('بررسی دسته‌ی مدل').item.json;\nconst why={complaint:'شکایت',referral:'درخواست مرجوعی، تعویض یا لغو',product_question:'پاسخ این پرسش در پایگاه دانش نیست',other:'پیام در دسته‌ی سایر و بدون پاسخ ثبت‌شده',order_status:'پیگیری'}[c.category];\nreturn [{json:{op:'addTicket',cat:c.category,catLabel:c.catLabel,text:c.text,why}}];"
+   },
+   "id": "cac91c85-21be-4467-acc5-e5017f2027d9",
+   "name": "آماده‌سازی ارجاع به مدیر",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2900,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "id": "e1e0eec6-eae2-4f96-9f1d-209f378825a1",
+   "name": "ثبت پیام و ارجاع به مدیر",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3160,
+    300
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1000
+  },
+  {
+   "parameters": {
+    "jsCode": "const c=$('بررسی دسته‌ی مدل').item.json;return [{json:{category:c.category,referred:true,reply:'پیام شما برای مدیر فروشگاه ارسال شد و در اولین فرصت پاسخ می‌گیرید. ممنون از صبر شما 🌿'}}];"
+   },
+   "id": "eb8e8e17-40ad-4c7d-a222-b1d8d6652d48",
+   "name": "پاسخ ارجاع",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3420,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "options": {
+     "responseCode": 200
+    },
+    "respondWith": "firstIncomingItem"
+   },
+   "id": "37c81e7c-aa21-466d-9ad0-d09272c062c3",
+   "name": "پاسخ به مشتری",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    3700,
+    100
+   ]
+  },
+  {
+   "id": "e37d70c1-78ac-4738-abd3-edcf8515b131",
+   "name": "توضیح ورک‌فلو",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -460
+   ],
+   "parameters": {
+    "color": 4,
+    "content": "## ۲ | پشتیبانی مشتری\n**کار:** پیام مشتری را با مدل زبانی در یکی از ۵ دسته می‌گذارد: وضعیت سفارش، پرسش محصول، مرجوعی، شکایت یا سایر.\n- **وضعیت سفارش:** کد و موبایل را از پیام بیرون می‌کشد و از داده‌ی واقعی جواب می‌دهد.\n- **پرسش محصول:** مدل فقط پرسش مشابه را از FAQ انتخاب می‌کند و خودش جواب نمی‌نویسد.\n- **مرجوعی، شکایت یا پرسش بی‌پاسخ:** به مدیر ارجاع می‌شود.\n**شروع:** وب‌هوک `zn-support`",
+    "height": 260,
+    "width": 560
+   }
+  }
+ ],
+ "connections": {
+  "دریافت پیام مشتری": {
+   "main": [
+    [
+     {
+      "node": "آماده‌سازی دسته‌بندی",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "آماده‌سازی دسته‌بندی": {
+   "main": [
+    [
+     {
+      "node": "دسته‌بندی پیام با مدل زبانی",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "دسته‌بندی پیام با مدل زبانی": {
+   "main": [
+    [
+     {
+      "node": "نرمال‌سازی خروجی ۱",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "نرمال‌سازی خروجی ۱": {
+   "main": [
+    [
+     {
+      "node": "بررسی دسته‌ی مدل",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "بررسی دسته‌ی مدل": {
+   "main": [
+    [
+     {
+      "node": "پیگیری سفارش است؟",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پیگیری سفارش است؟": {
+   "main": [
+    [
+     {
+      "node": "استخراج کد و موبایل",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "پرسش درباره‌ی محصول است؟",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "استخراج کد و موبایل": {
+   "main": [
+    [
+     {
+      "node": "جست‌وجوی سفارش با کد و موبایل",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "جست‌وجوی سفارش با کد و موبایل": {
+   "main": [
+    [
+     {
+      "node": "پاسخ وضعیت سفارش",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پاسخ وضعیت سفارش": {
+   "main": [
+    [
+     {
+      "node": "پاسخ به مشتری",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پرسش درباره‌ی محصول است؟": {
+   "main": [
+    [
+     {
+      "node": "خواندن پایگاه دانش FAQ",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "آماده‌سازی ارجاع به مدیر",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "خواندن پایگاه دانش FAQ": {
+   "main": [
+    [
+     {
+      "node": "آماده‌سازی انتخاب پاسخ",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "آماده‌سازی انتخاب پاسخ": {
+   "main": [
+    [
+     {
+      "node": "انتخاب پرسش مشابه با مدل زبانی",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "انتخاب پرسش مشابه با مدل زبانی": {
+   "main": [
+    [
+     {
+      "node": "نرمال‌سازی خروجی ۲",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "نرمال‌سازی خروجی ۲": {
+   "main": [
+    [
+     {
+      "node": "بررسی شناسه‌ی انتخاب‌شده",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "بررسی شناسه‌ی انتخاب‌شده": {
+   "main": [
+    [
+     {
+      "node": "پاسخ در FAQ بود؟",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پاسخ در FAQ بود؟": {
+   "main": [
+    [
+     {
+      "node": "پاسخ از FAQ",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "آماده‌سازی ارجاع به مدیر",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پاسخ از FAQ": {
+   "main": [
+    [
+     {
+      "node": "پاسخ به مشتری",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "آماده‌سازی ارجاع به مدیر": {
+   "main": [
+    [
+     {
+      "node": "ثبت پیام و ارجاع به مدیر",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "ثبت پیام و ارجاع به مدیر": {
+   "main": [
+    [
+     {
+      "node": "پاسخ ارجاع",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پاسخ ارجاع": {
+   "main": [
+    [
+     {
+      "node": "پاسخ به مشتری",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tehran",
+  "saveManualExecutions": true
+ },
+ "active": false
+}

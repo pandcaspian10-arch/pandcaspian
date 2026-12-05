@@ -1,0 +1,243 @@
+{
+  "name": "زرنگار | ۳ب | تأیید یا رد متن محصول توسط مدیر",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zn-text-decision",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "18da1019-4d72-4186-818b-4a063771bd85",
+      "name": "دریافت تصمیم مدیر",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "9990721e-6371-4dd0-9683-6085de8fef16"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({op:\"decideText\",pid:$json.body.pid,decision:$json.body.decision}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "699332d1-09db-45af-90c8-47a8a8be9c68",
+      "name": "اعمال تصمیم روی متن",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "fbe21020-aba5-4060-a660-38d29c928e84",
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "9c13cc42-a1db-4e62-a082-d867a3b4e5a5",
+      "name": "تصمیم اعمال شد؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({op:\"handleInbox\",id:$(\"دریافت تصمیم مدیر\").item.json.body.msgId,result:$(\"دریافت تصمیم مدیر\").item.json.body.decision===\"approve\"?\"✅ تأیید شد\":\"❌ رد شد\"}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "8d4e5089-5fad-4f86-8305-9afbdb1b06e0",
+      "name": "ثبت نتیجه در پیام مدیر",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        20
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{ok:true}}];"
+      },
+      "id": "33c1eab3-ea43-47a2-a6d8-8c08c2be6762",
+      "name": "پاسخ موفق",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{ok:false,error:$('اعمال تصمیم روی متن').item.json.error}}];"
+      },
+      "id": "6456409d-59d0-4808-a45c-e5a6a3d449be",
+      "name": "پاسخ خطا",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "firstIncomingItem"
+      },
+      "id": "c555b531-1a8f-4cfe-8ce1-41b0f9f67396",
+      "name": "پاسخ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1340,
+        100
+      ]
+    },
+    {
+      "id": "ef819a58-cc59-4e51-ac5b-18d0c18aa9da",
+      "name": "توضیح ورک‌فلو",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -340
+      ],
+      "parameters": {
+        "color": 3,
+        "content": "## ۳ب | تصمیم متن محصول (ورک‌فلو کمکی)\n**کمکی برای:** ورک‌فلو «۳ | تولید متن محصول».\n**کار:** وقتی مدیر روی «تأیید» یا «رد» پیش‌نویس متن می‌زند، این ورک‌فلو اجرا می‌شود. در حالت تأیید، متن روی محصول ذخیره می‌شود. در حالت رد، پیش‌نویس کنار گذاشته می‌شود.\n**شروع:** وب‌هوک `zn-text-decision`\n**نکته:** اگر پیش‌نویس دیگر وجود نداشته باشد، خطای روشن برمی‌گرداند.",
+        "height": 220,
+        "width": 560
+      }
+    }
+  ],
+  "connections": {
+    "دریافت تصمیم مدیر": {
+      "main": [
+        [
+          {
+            "node": "اعمال تصمیم روی متن",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "اعمال تصمیم روی متن": {
+      "main": [
+        [
+          {
+            "node": "تصمیم اعمال شد؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تصمیم اعمال شد؟": {
+      "main": [
+        [
+          {
+            "node": "ثبت نتیجه در پیام مدیر",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "پاسخ خطا",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ثبت نتیجه در پیام مدیر": {
+      "main": [
+        [
+          {
+            "node": "پاسخ موفق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "پاسخ موفق": {
+      "main": [
+        [
+          {
+            "node": "پاسخ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "پاسخ خطا": {
+      "main": [
+        [
+          {
+            "node": "پاسخ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true
+  },
+  "active": false
+}

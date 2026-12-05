@@ -1,0 +1,452 @@
+{
+ "name": "زرنگار | ۱ | ثبت سفارش و اعلان به مدیر",
+ "nodes": [
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "zn-order",
+    "responseMode": "responseNode",
+    "options": {
+     "allowedOrigins": "*"
+    }
+   },
+   "id": "80559c21-e70c-4076-b6a1-d785c8fa5d6a",
+   "name": "دریافت سفارش از فروشگاه",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "0fc0f475-c62f-4a2e-9412-8433e78a2479"
+  },
+  {
+   "parameters": {
+    "jsCode": "const FA='۰۱۲۳۴۵۶۷۸۹';\nconst toEn=s=>String(s??'').replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));\nconst p=$input.first().json.body||{};const errors={};\nconst name=String(p.name||'').trim();if(name.length<3)errors.name='نام و نام خانوادگی را کامل وارد کنید.';\nconst phone=toEn(p.phone||'').replace(/[\\s-]/g,'');if(!/^09\\d{9}$/.test(phone))errors.phone='شماره‌ی موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.';\nconst address=String(p.address||'').trim();if(address.length<10)errors.address='نشانی را کامل (حداقل ۱۰ حرف) وارد کنید.';\nconst items=Array.isArray(p.items)?p.items:[];\nif(!items.length)errors.items='سبد خرید خالی است.';\nelse if(!items.every(i=>i&&typeof i.id==='string'&&Number.isInteger(Number(i.qty))&&Number(i.qty)>=1&&Number(i.qty)<=10))errors.items='تعداد هر محصول باید عددی بین ۱ تا ۱۰ باشد.';\nconst valid=!Object.keys(errors).length;\nreturn [{json:{valid,errors,warn:valid?'':'⚠️ تلاش برای ثبت سفارش ناقص\\n'+Object.values(errors).join('\\n'),\n order:{token:String(p.token||''),userId:String(p.userId||''),name,phone,address,note:String(p.note||'').trim().slice(0,300),coupon:String(p.coupon||'').trim().toUpperCase().slice(0,30),items:items.map(i=>({id:i.id,qty:Number(i.qty),size:String(i.size||'')}))}}}];"
+   },
+   "id": "b6e42cd8-2036-46bc-a6fc-9df1b306e139",
+   "name": "اعتبارسنجی فیلدهای الزامی",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    304,
+    96
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "9025a9eb-d5ab-47dd-9923-053661cb88c5",
+       "leftValue": "={{ $json.valid }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "2e464319-57fd-4016-b635-d2d6e658ec06",
+   "name": "فیلدها معتبرند؟",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    560,
+    96
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({op:\"addOrder\",order:$json.order}) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "id": "f9320dd7-237d-483e-8f83-4845e59a9b90",
+   "name": "ثبت سفارش در ذخیره‌گاه",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    816,
+    16
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1000
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "d24b1489-431b-4417-8f34-010c217c9fad",
+       "leftValue": "={{ $json.ok }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "f982becd-e384-42b8-b1ea-0827ba1dd4bf",
+   "name": "ثبت موفق بود؟",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1088,
+    16
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const fmt=n=>Number(n).toLocaleString('fa-IR');\nconst money=n=>fmt(n)+' تومان';\nconst r=$('ثبت سفارش در ذخیره‌گاه').item.json;const o=r.order;\nif(r.duplicate)return [{json:{duplicate:true,skip:true,result:r}}];\nreturn [{json:{skip:false,result:r,msg:{kind:'order',ref:o.code,text:`🛍 سفارش جدید ${o.code}\\nمشتری: ${o.name} (${o.phone})\\n${o.items.map(i=>`• ${i.name}${i.size?' ('+i.size+')':''} × ${fmt(i.qty)}`).join('\\n')}${o.discount?`\\nتخفیف (${o.coupon}): ${money(o.discount)}`:''}\\nمبلغ کل: ${money(o.total)}\\nنشانی: ${o.address}`,buttons:[{id:'approve',label:'✅ تأیید',cls:''},{id:'reject',label:'❌ رد',cls:'bad'}]}}}];"
+   },
+   "id": "bf2db1c6-2aee-4aa0-af67-8e70b09a2322",
+   "name": "ساخت پیام مدیر",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1344,
+    -64
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "e18f7e0f-f010-4e11-9612-c0974dff69c0",
+       "leftValue": "={{ $json.skip }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "d2124393-010c-46d5-a445-72970591c140",
+   "name": "ارسال تکراری فرم؟",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1600,
+    -64
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({op:\"addInbox\",msg:$(\"ساخت پیام مدیر\").item.json.msg}) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "id": "3c4740f8-67e4-4054-b2a3-9283046c49ea",
+   "name": "ارسال سفارش به مدیر",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1856,
+    16
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1000
+  },
+  {
+   "parameters": {
+    "jsCode": "return [{json:{ok:true,order:$('ساخت پیام مدیر').item.json.result.order,duplicate:!!$('ساخت پیام مدیر').item.json.result.duplicate}}];"
+   },
+   "id": "7b498cae-d59b-46ce-9a58-bca674fa4f6d",
+   "name": "پاسخ موفق",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2128,
+    -16
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const r=$('ثبت سفارش در ذخیره‌گاه').item.json;return [{json:{ok:false,errors:r.errors||{items:'ثبت سفارش ممکن نشد'}}}];"
+   },
+   "id": "6d227a9d-26f2-40ef-9f10-8a7fb100798b",
+   "name": "پاسخ خطای موجودی",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1344,
+    224
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({op:\"addInbox\",msg:{kind:\"warn\",text:$json.warn} }) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "id": "1b0dbd18-3c33-49d7-a521-edbf0241fc39",
+   "name": "اعلان نقص به مدیر",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    816,
+    256
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1000
+  },
+  {
+   "parameters": {
+    "jsCode": "const v=$('اعتبارسنجی فیلدهای الزامی').item.json;return [{json:{ok:false,errors:v.errors}}];"
+   },
+   "id": "26ffd087-14e9-47ec-b5e5-33baf6b34b35",
+   "name": "پاسخ خطای فیلدها",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1088,
+    256
+   ]
+  },
+  {
+   "parameters": {
+    "options": {
+     "responseCode": 200
+    }
+   },
+   "id": "30bf3f8c-0df1-41c2-8980-587f35e8a975",
+   "name": "پاسخ به فروشگاه",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    2400,
+    96
+   ]
+  },
+  {
+   "id": "0e6cf6b8-d218-4fe2-b129-8e08bdd76a9a",
+   "name": "توضیح ورک‌فلو",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -340
+   ],
+   "parameters": {
+    "color": 4,
+    "content": "## ۱ | ثبت سفارش با تأیید مدیر\n**کار:** سفارش مشتری را از سایت می‌گیرد، موبایل، تعداد، سایز و موجودی را بررسی می‌کند و مبلغ را از قیمت ثبت‌شده در پایگاه داده حساب می‌کند. سپس سفارش را با کد یکتا و وضعیت «در انتظار تأیید» ذخیره می‌کند و پیام تأیید یا رد را برای مدیر می‌فرستد.\n**شروع:** وب‌هوک `zn-order`\n**نکته:** ارسال تکراری با همان توکن، سفارش دوم نمی‌سازد.\n**ورک‌فلو کمکی:** «۱ب تصمیم سفارش» دکمه‌های مدیر را پردازش می‌کند.",
+    "height": 230,
+    "width": 560
+   }
+  }
+ ],
+ "connections": {
+  "دریافت سفارش از فروشگاه": {
+   "main": [
+    [
+     {
+      "node": "اعتبارسنجی فیلدهای الزامی",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "اعتبارسنجی فیلدهای الزامی": {
+   "main": [
+    [
+     {
+      "node": "فیلدها معتبرند؟",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "فیلدها معتبرند؟": {
+   "main": [
+    [
+     {
+      "node": "ثبت سفارش در ذخیره‌گاه",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "اعلان نقص به مدیر",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "ثبت سفارش در ذخیره‌گاه": {
+   "main": [
+    [
+     {
+      "node": "ثبت موفق بود؟",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "ثبت موفق بود؟": {
+   "main": [
+    [
+     {
+      "node": "ساخت پیام مدیر",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "پاسخ خطای موجودی",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "ساخت پیام مدیر": {
+   "main": [
+    [
+     {
+      "node": "ارسال تکراری فرم؟",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "ارسال تکراری فرم؟": {
+   "main": [
+    [
+     {
+      "node": "پاسخ موفق",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "ارسال سفارش به مدیر",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "ارسال سفارش به مدیر": {
+   "main": [
+    [
+     {
+      "node": "پاسخ موفق",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پاسخ موفق": {
+   "main": [
+    [
+     {
+      "node": "پاسخ به فروشگاه",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پاسخ خطای موجودی": {
+   "main": [
+    [
+     {
+      "node": "پاسخ به فروشگاه",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "اعلان نقص به مدیر": {
+   "main": [
+    [
+     {
+      "node": "پاسخ خطای فیلدها",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پاسخ خطای فیلدها": {
+   "main": [
+    [
+     {
+      "node": "پاسخ به فروشگاه",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tehran",
+  "saveManualExecutions": true
+ },
+ "active": false
+}

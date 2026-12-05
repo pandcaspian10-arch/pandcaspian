@@ -1,0 +1,240 @@
+{
+ "name": "زرنگار | ۵ | دستیار خرید هوشمند",
+ "nodes": [
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "zn-assistant",
+    "responseMode": "responseNode",
+    "options": {
+     "allowedOrigins": "*"
+    }
+   },
+   "id": "affa50b3-1efe-4810-ad77-7c6a22648055",
+   "name": "دریافت پیام مشتری",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "ac1e5b4a-93fd-4e03-ad5e-79fd88aa51fc"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://YOUR-N8N-HOST/webhook/zn-db",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({op:\"getProducts\"}) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "id": "73d374d4-ba8b-420c-9f4c-8db1d8c0716a",
+   "name": "خواندن محصولات فروشگاه",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    300,
+    100
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1000
+  },
+  {
+   "parameters": {
+    "jsCode": "const text=String($('دریافت پیام مشتری').item.json.body.text||'').trim().slice(0,500);\nif(!text)throw new Error('پیام خالی است');\nconst SALES=['f1','f2','f11','f12','f13','f14','f15','f16','f17','f18'];const secOf=f=>f.section==='sales'||f.section==='support'?f.section:(SALES.includes(f.id)?'sales':'support');const sales=($json.faq||[]).filter(f=>secOf(f)==='sales');\nconst cat=$json.products.map(p=>({id:p.id,name:p.name,category:p.category,price:p.price,stock:p.stock,material:p.material,stone:p.stone,desc:p.desc}));\nreturn [{json:{system:\"تو دستیار خرید فروشگاه زیورآلات «زرنگار» هستی.\\nفقط از میان محصولات فهرست داده‌شده پیشنهاد بده و شناسه‌ی آن‌ها را در product_ids بگذار.\\nبه پرسش‌هایی که به فروشگاه و خرید زیورآلات مربوط نیست پاسخ نده؛ در این حالت relevant=false بگذار.\\nدر reply حداکثر دو جمله‌ی فارسی و دوستانه بنویس. در reply هیچ عددی، قیمتی یا موجودی ننویس.\\nمحصول ناموجود (stock=0) را پیشنهاد نده. اگر محصول مناسبی نیست، product_ids را خالی بگذار و صادقانه بگو.\\nاگر پرسش مشتری درباره‌ی خرید (جنس، سایز، هدیه، موجودی…) دقیقاً با یکی از پرسش‌های فروش هم‌معنی است، شناسه‌ی آن را در faq_id بگذار وگرنه faq_id را null بگذار. پاسخ را خودت نساز.\\nفقط JSON بنویس: {\\\"relevant\\\":true,\\\"reply\\\":\\\"...\\\",\\\"product_ids\\\":[\\\"p1\\\"],\\\"faq_id\\\":null}\"+'\\n\\nپرسش‌های فروش:\\n'+sales.map(f=>f.id+': '+f.q).join('\\n')+'\\n\\nمحصولات:\\n'+JSON.stringify(cat),user:text}}];"
+   },
+   "id": "7700b942-844a-4dc5-82af-29b9f23a56d7",
+   "name": "آماده‌سازی دستور مدل",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    560,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "modelId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "gpt-5.1"
+    },
+    "operation": "response",
+    "options": {
+     "instructions": "={{ $json.system }}",
+     "maxTokens": 1500,
+     "reasoning": {
+      "reasoningOptions": {
+       "effort": "low",
+       "summary": "none"
+      }
+     },
+     "store": false,
+     "textFormat": {
+      "textOptions": {
+       "type": "json_object"
+      }
+     }
+    },
+    "resource": "text",
+    "responses": {
+     "values": [
+      {
+       "content": "={{ $json.user }}",
+       "role": "user",
+       "type": "text"
+      }
+     ]
+    },
+    "simplify": true
+   },
+   "id": "d9407976-34b4-49ff-be3d-1731f01211d0",
+   "name": "پیشنهاد محصول با مدل زبانی",
+   "type": "@n8n/n8n-nodes-langchain.openAi",
+   "typeVersion": 2.3,
+   "position": [
+    820,
+    100
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1500
+  },
+  {
+   "parameters": {
+    "jsCode": "const j=$json;const typed=[],any=[];\nconst walk=v=>{if(v==null||typeof v==='string')return;if(Array.isArray(v)){v.forEach(walk);return}\n if(typeof v==='object'){\n  if(v.type==='output_text'&&v.text!==undefined&&v.text!==null)typed.push(v.text);\n  else if(typeof v.text==='string')any.push(v.text);\n  if(typeof v.output_text==='string')typed.push(v.output_text);\n  Object.values(v).forEach(walk)}};\nwalk(j);\nlet t=typed[0]??any[0]??(typeof j.content==='string'?j.content:undefined)??(j.message&&j.message.content);\nif(t===undefined||t===null||t==='')throw new Error('پاسخ مدل ساختار نامعتبر داشت');\nif(typeof t==='object')t=JSON.stringify(t);\nreturn [{json:{choices:[{message:{content:t}}]}}];\n"
+   },
+   "id": "5ba047c9-fa22-4ee1-b9ae-51e8fc56c30e",
+   "name": "نرمال‌سازی خروجی مدل",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    950,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const parseJSON=t=>{if(t&&typeof t==='object')return t;const s=String(t||'').replace(/```json|```/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('خروجی مدل JSON معتبر نبود');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('خروجی مدل JSON معتبر نبود')}};\nconst llmText=j=>{const m=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(m===undefined||m===null)throw new Error('پاسخ مدل ساختار نامعتبر داشت');return m};\nconst prods=$('خواندن محصولات فروشگاه').item.json.products;const SALES=['f1','f2','f11','f12','f13','f14','f15','f16','f17','f18'];const secOf=f=>f.section==='sales'||f.section==='support'?f.section:(SALES.includes(f.id)?'sales':'support');const sales=($('خواندن محصولات فروشگاه').item.json.faq||[]).filter(f=>secOf(f)==='sales');\nconst j=parseJSON(llmText($json));\nif(typeof j.relevant!=='boolean'||!Array.isArray(j.product_ids))throw new Error('ساختار پاسخ دستیار نامعتبر بود');\nconst sf=j.faq_id?sales.find(f=>f.id===j.faq_id):null;\nif(sf)return [{json:{relevant:true,reply:sf.a,products:[],faqId:sf.id}}];\nif(!j.relevant)return [{json:{relevant:false,reply:'من فقط درباره‌ی محصولات زرنگار و انتخاب زیورآلات می‌توانم کمک کنم 🌿',products:[]}}];\nconst ids=[...new Set(j.product_ids)].filter(id=>prods.some(p=>p.id===id&&p.stock>0));\nlet reply=String(j.reply||'').trim();\nif(!reply||/[\\d۰-۹]/.test(reply))reply=ids.length?'با توجه به خواسته‌ی شما، این محصولات را از فروشگاه پیشنهاد می‌کنم.':'متأسفانه محصول مناسبی در فروشگاه پیدا نکردم.';\nreturn [{json:{relevant:true,reply,products:ids.map(id=>prods.find(p=>p.id===id))}}];"
+   },
+   "id": "285a5ff4-9aaf-4e60-8a81-2fecd5716e48",
+   "name": "اعتبارسنجی پاسخ",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1080,
+    100
+   ]
+  },
+  {
+   "parameters": {
+    "options": {
+     "responseCode": 200
+    },
+    "respondWith": "firstIncomingItem"
+   },
+   "id": "44007d1b-f6e7-42ba-b73d-be4c41175d50",
+   "name": "پاسخ",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    1340,
+    100
+   ]
+  },
+  {
+   "id": "60156044-9d82-4ae7-8ac5-762948b69391",
+   "name": "توضیح ورک‌فلو",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -340
+   ],
+   "parameters": {
+    "color": 4,
+    "content": "## ۵ | دستیار خرید هوشمند\n**کار:** پیام مشتری در چت سایت را می‌گیرد، فهرست محصولات واقعی را می‌خواند و از مدل می‌خواهد فقط از میان آن‌ها پیشنهاد بدهد.\n**شروع:** وب‌هوک `zn-assistant`\n**قواعد:** محصول ناموجود پیشنهاد نمی‌شود، پرسش بی‌ربط به فروشگاه رد می‌شود و در متن پاسخ عدد یا قیمت نمی‌آید. کارت محصول از داده‌ی واقعی ساخته می‌شود.",
+    "height": 210,
+    "width": 560
+   }
+  }
+ ],
+ "connections": {
+  "دریافت پیام مشتری": {
+   "main": [
+    [
+     {
+      "node": "خواندن محصولات فروشگاه",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "خواندن محصولات فروشگاه": {
+   "main": [
+    [
+     {
+      "node": "آماده‌سازی دستور مدل",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "آماده‌سازی دستور مدل": {
+   "main": [
+    [
+     {
+      "node": "پیشنهاد محصول با مدل زبانی",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "پیشنهاد محصول با مدل زبانی": {
+   "main": [
+    [
+     {
+      "node": "نرمال‌سازی خروجی مدل",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "نرمال‌سازی خروجی مدل": {
+   "main": [
+    [
+     {
+      "node": "اعتبارسنجی پاسخ",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "اعتبارسنجی پاسخ": {
+   "main": [
+    [
+     {
+      "node": "پاسخ",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tehran",
+  "saveManualExecutions": true
+ },
+ "active": false
+}
